@@ -1,4 +1,4 @@
-# Nothing sensitive should ever exist here — this repo is public by design.
+# Nothing sensitive should ever exist here: this repo is public by design.
 # These entries are a backstop, not a substitute for not creating the files.
 
 .env
