@@ -6,7 +6,7 @@ OCIDs, home IPs, email addresses, and sometimes credentials. Git history is effe
 permanent, so this runs as a pre-commit hook AND in CI, and it fails the build rather
 than warning.
 
-Stdlib only — must run on the system Python.
+Stdlib only: must run on the system Python.
 
 Usage:
     python3 tests/lint_fixtures.py [path ...]     # defaults to tests/fixtures
@@ -86,7 +86,7 @@ def check(path: pathlib.Path) -> list:
 
 
 def main(argv) -> int:
-    # Default to fixtures, but any path can be passed — docs and journals leak
+    # Default to fixtures, but any path can be passed: docs and journals leak
     # routable IPs just as easily, and are not covered by default.
     targets = [pathlib.Path(a) for a in argv[1:]] or [pathlib.Path("tests/fixtures")]
 

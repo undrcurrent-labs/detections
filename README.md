@@ -4,7 +4,7 @@ Detection content for a cloud-native detection lab. Rules are version-controlled
 unit-tested in CI against synthetic telemetry, and reconciled into a live detection engine
 by Flux.
 
-Focus: **emerging threats** — cloud, identity, CI/CD, container, and AI/agent attack surface.
+Focus: **emerging threats** in cloud, identity, CI/CD, container, and AI/agent attack surface.
 
 ## Why three rule languages
 
@@ -17,7 +17,7 @@ all of them.
 | Analytical | SQL | Baselines, first-seen, rare-value, joins, windows | ClickHouse |
 | Runtime | eBPF policies | Syscall, process, network, file at kernel level | Falco / Tetragon |
 
-Sigma matches patterns on single events — no joins, no behavioral baselines. *"This identity
+Sigma matches patterns on single events: no joins or behavioral baselines. *"This identity
 authenticated from a country not seen for it in 90 days"* is trivial in SQL and structurally
 impossible in Sigma. Hence the tiers.
 
@@ -37,7 +37,7 @@ All three emit into one OCSF-normalized alerts table.
 
 ## Testing
 
-Every rule ships with fixtures — events it **must** fire on, and events it **must not**.
+Every rule ships with fixtures: events it **must** fire on, and events it **must not**.
 CI evaluates rules directly against those fixtures, so "will this rule actually fire?" is
 answered on every pull request with no SIEM running.
 
@@ -52,7 +52,7 @@ Fixtures use synthetic identifiers only:
 | Field | Use |
 |---|---|
 | AWS account | `111111111111` |
-| IP addresses | RFC5737 — `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` |
+| IP addresses | RFC5737: `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` |
 | Email | `example.com` |
 | Hostnames | `example.com`, `example.internal` |
 
@@ -61,7 +61,7 @@ not just warns.
 
 ## This repo holds no credentials
 
-By design. CI does linting and rule evaluation only — neither needs access to anything.
+By design. CI does linting and rule evaluation only: neither needs access to anything.
 Deployment is **pull-based**: the private infrastructure repo reconciles merged rules on an
 interval. A public repo that accepts pull requests must never hold a token that can write
 into a detection engine.
@@ -74,3 +74,7 @@ contributors.
 ## License
 
 MIT
+
+## House style
+
+No em dashes: use a colon, comma, period or parentheses. Write "no X or Y", never "no X, no Y".

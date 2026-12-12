@@ -2,10 +2,10 @@
 #
 # Deliberately holds NO secrets. Linting and rule evaluation need no credentials, and a
 # public repo that accepts pull requests must never carry a token that can write into a
-# detection engine. Deployment is pull-based — the private infra repo reconciles merged
+# detection engine. Deployment is pull-based: the private infra repo reconciles merged
 # rules via Flux.
 #
-# `pull_request` (never `pull_request_target`) — pull_request_target runs with repo
+# `pull_request` (never `pull_request_target`): pull_request_target runs with repo
 # secrets in the base-branch context and is a known exfiltration path from fork PRs.
 #
 # TODO before this repo goes public: pin every action to a commit SHA rather than a tag.
@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # full history — a secret in an old commit still counts
+          fetch-depth: 0   # full history: a secret in an old commit still counts
       # The gitleaks GitHub Action needs a paid licence for organisation repos, so it failed on
       # every run. The gitleaks CLI is free: pinned version, pinned hash, full history.
       - name: gitleaks (CLI, pinned)
