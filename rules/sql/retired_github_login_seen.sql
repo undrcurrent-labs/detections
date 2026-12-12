@@ -3,10 +3,12 @@
 -- level: high
 -- tags: attack.initial-access, attack.t1195.002, attack.resource-development, attack.t1585
 -- source: github
--- author: wtrwtchr
+-- author: watrwitchr
 -- date: 2026-12-11
 --
--- The lab's GitHub account was renamed from highdesertcoyote to wtrwtchr on 2026-12-11.
+-- The lab's account is watrwitchr and its org is undrcurrent-labs. Retired names: the account's
+-- earlier logins highdesertcoyote, wtrwtchr and wtrwitchr (2026-12-11/12), and the org's earlier
+-- name water-witcher (2026-12-12). A user who registers an old org name acts under it too.
 -- GitHub releases an old username straight away, and rewrites past activity to the new name,
 -- so after the rename the old login should never appear again. If it does, someone else
 -- registered it: a stranger wearing a name that old links, docs and habits still trust.
@@ -27,5 +29,5 @@ SELECT
     detail AS event
 FROM logs.github
 WHERE ingested_at >= {since:DateTime64(3)} AND ingested_at < {until:DateTime64(3)}
-  AND lower(actor) IN ('highdesertcoyote')
+  AND lower(actor) IN ('highdesertcoyote', 'wtrwtchr', 'wtrwitchr', 'water-witcher')
 LIMIT 1 BY kind, repo, id
