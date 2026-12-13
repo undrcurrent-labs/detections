@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-13 04:05:00.000", "ingested_at": "2026-12-13 04:05:01.000", "host": "siem", "unit": "ssh.service", "syslog_identifier": "sshd", "message": "Invalid user LAB-CANARY-DETECTION from 192.0.2.10", "raw": "{}"}
