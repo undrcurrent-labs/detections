@@ -33,6 +33,17 @@ CREATE TABLE logs.github
     detail       String
 ) ENGINE = Memory;
 
+CREATE TABLE logs.journald
+(
+    timestamp          DateTime64(3, 'UTC'),
+    ingested_at        DateTime64(3, 'UTC'),
+    host               LowCardinality(String),
+    unit               LowCardinality(String),
+    syslog_identifier  LowCardinality(String),
+    message            String,
+    raw                String
+) ENGINE = Memory;
+
 -- Rules read this to skip what they have already alerted on. Empty in tests.
 CREATE TABLE logs.alerts
 (

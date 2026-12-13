@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-13 04:05:00.000", "ingested_at": "2026-12-13 04:05:01.000", "host": "siem", "unit": "lab-canary-detect.service", "syslog_identifier": "systemd", "message": "lab-canary-detect.service: Deactivated successfully.", "raw": "{}"}
