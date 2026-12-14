@@ -1,0 +1,104 @@
+{
+  "name": "Undercurrent Labs detection coverage",
+  "versions": {
+    "attack": "20",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Live rules in this repo mapped to ATT&CK Enterprise v20.1. Score 3: proven to fire live. Score 2: passes CI tests on attack and benign fixtures.",
+  "filters": {
+    "platforms": [
+      "Linux",
+      "Containers",
+      "SaaS",
+      "PRE"
+    ]
+  },
+  "sorting": 0,
+  "layout": {
+    "layout": "side",
+    "showID": true,
+    "showName": true
+  },
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1610",
+      "score": 3,
+      "color": "#5CCFBE",
+      "comment": "Proven to fire live (the lab's daily Sigma canary): Privileged Or Host-Access Pod Created In Kubernetes (Sigma)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1611",
+      "score": 3,
+      "color": "#5CCFBE",
+      "comment": "Proven to fire live (the lab's daily Sigma canary): Privileged Or Host-Access Pod Created In Kubernetes (Sigma)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1195.002",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Commit Landed On main Without A Merged Pull Request (SQL); Retired GitHub Login Seen Acting On The Lab's Repos (SQL)",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1685",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Commit Landed On main Without A Merged Pull Request (SQL)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1585",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Retired GitHub Login Seen Acting On The Lab's Repos (SQL)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: SSH Login To The SIEM Host From An Unknown Source (SQL)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021.004",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: SSH Login To The SIEM Host From An Unknown Source (SQL)",
+      "enabled": true,
+      "showSubtechniques": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#ffffff",
+      "#5CCFBE"
+    ],
+    "minValue": 0,
+    "maxValue": 3
+  },
+  "legendItems": [
+    {
+      "label": "Proven to fire live",
+      "color": "#5CCFBE"
+    },
+    {
+      "label": "Passes CI tests",
+      "color": "#A8E6DC"
+    }
+  ],
+  "showTacticRowBackground": false,
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false
+}
