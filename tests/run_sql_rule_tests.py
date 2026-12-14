@@ -4,7 +4,7 @@ no server): rows for every fires/ file, none for any quiet/ file.
 
 Layout, one folder per rule, named after the rule file:
 
-    rules/sql/<rule>.sql
+    rules/sql/<pack>/<rule>.sql
     tests/fixtures/<rule>/fires/*.jsonl      rows of the rule's source table
     tests/fixtures/<rule>/quiet/*.jsonl
     tests/fixtures/<rule>/<db.table>.jsonl   optional: reference tables, e.g. an allowlist
@@ -72,7 +72,7 @@ def main() -> int:
     ap.add_argument("--clickhouse", default="clickhouse")
     args = ap.parse_args()
 
-    rules = sorted(RULES.glob("*.sql"))
+    rules = sorted(RULES.rglob("*.sql"))
     failures = 0
     for rule in rules:
         meta = header(rule)
