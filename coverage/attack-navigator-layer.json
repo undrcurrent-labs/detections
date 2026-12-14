@@ -27,7 +27,7 @@
       "techniqueID": "T1610",
       "score": 3,
       "color": "#5CCFBE",
-      "comment": "Proven to fire live: Privileged Or Host-Access Pod Created In Kubernetes (Sigma)",
+      "comment": "Proven to fire live (the lab's daily Sigma canary): Privileged Or Host-Access Pod Created In Kubernetes (Sigma)",
       "enabled": true,
       "showSubtechniques": false
     },
@@ -35,7 +35,7 @@
       "techniqueID": "T1611",
       "score": 3,
       "color": "#5CCFBE",
-      "comment": "Proven to fire live: Privileged Or Host-Access Pod Created In Kubernetes (Sigma)",
+      "comment": "Proven to fire live (the lab's daily Sigma canary): Privileged Or Host-Access Pod Created In Kubernetes (Sigma)",
       "enabled": true,
       "showSubtechniques": false
     },
