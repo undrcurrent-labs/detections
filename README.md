@@ -25,16 +25,22 @@ All three emit into one OCSF-normalized alerts table.
 
 ## Layout
 
-    rules/sigma/emerging-threats/   CVE and campaign-specific coverage
-    rules/sigma/cloud/              AWS, OCI, identity provider
-    rules/sigma/ci-cd/              GitHub audit log, supply chain
-    rules/sigma/container/          Kubernetes audit log
-    rules/sigma/host/               Linux hosts: auditd, auth, process creation
-    rules/sql/                      ClickHouse materialized views
-    rules/ebpf/                     Falco / Tetragon policies
-    tests/fixtures/                 Synthetic events every rule is tested against
-    intel/                          Emerging-threats bot: weekly draft PRs from CISA KEV + SigmaHQ
-    coverage/                       ATT&CK Navigator layer: what the rules cover, and what is proven live
+Rules are grouped into detection packs, the same packs the platform overview shows. Sigma
+and SQL each keep their own tree, because each engine loads its own folder.
+
+    rules/sigma/cloud/workload/        Risky workloads, such as privileged pods (Kubernetes audit log)
+    rules/sigma/cloud/control-plane/   Cloud and Kubernetes API and identity actions (planned)
+    rules/sigma/cloud/data-layer/      Storage and database access (planned)
+    rules/sigma/ci-cd/                 CI/CD and source control: GitHub audit log, supply chain
+    rules/sigma/identity/              Identity and access
+    rules/sigma/emerging-threats/      AI agents, CVE and campaign-specific coverage
+    rules/sql/ci-cd/                   CI/CD and source control, as ClickHouse queries
+    rules/sql/identity/                Identity and access, as ClickHouse queries
+    rules/sql/canaries/                Validation canaries that prove the live path daily
+    rules/ebpf/                        Runtime pack: Falco / Tetragon policies
+    tests/fixtures/<rule>/             Synthetic events every rule is tested against
+    intel/                             Emerging-threats bot: weekly draft PRs from CISA KEV + SigmaHQ
+    coverage/                          ATT&CK Navigator layer: what the rules cover, and what is proven live
 
 ## Testing
 

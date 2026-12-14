@@ -3,7 +3,7 @@
 
 Layout, one folder per rule, named after the rule file:
 
-    rules/sigma/<area>/<rule>.yml
+    rules/sigma/<pack>/<rule>.yml
     tests/fixtures/<rule>/fires/*.jsonl    every event must match this rule
     tests/fixtures/<rule>/quiet/*.jsonl    no event may match this rule
 

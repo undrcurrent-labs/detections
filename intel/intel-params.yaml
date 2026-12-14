@@ -66,7 +66,7 @@ sigma:
   #                names differ from Sigma's. The draft says what wiring it still needs.
   logsources:
     - match: {product: kubernetes, service: audit}
-      area: container
+      area: cloud/workload
       table: logs.k8s_audit
       live: true
     - match: {product: linux, service: auditd}
