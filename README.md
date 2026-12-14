@@ -33,6 +33,7 @@ and SQL each keep their own tree, because each engine loads its own folder.
     rules/sigma/cloud/data-layer/      Storage and database access (planned)
     rules/sigma/ci-cd/                 CI/CD and source control: GitHub audit log, supply chain
     rules/sigma/identity/              Identity and access
+    rules/sigma/host/                  Linux hosts: auditd, auth, process creation (planned; the intel bot drafts here)
     rules/sigma/emerging-threats/      AI agents, CVE and campaign-specific coverage
     rules/sql/ci-cd/                   CI/CD and source control, as ClickHouse queries
     rules/sql/identity/                Identity and access, as ClickHouse queries
