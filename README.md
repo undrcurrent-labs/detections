@@ -34,6 +34,7 @@ All three emit into one OCSF-normalized alerts table.
     rules/ebpf/                     Falco / Tetragon policies
     tests/fixtures/                 Synthetic events every rule is tested against
     intel/                          Emerging-threats bot: weekly draft PRs from CISA KEV + SigmaHQ
+    coverage/                       ATT&CK Navigator layer: what the rules cover, and what is proven live
 
 ## Testing
 

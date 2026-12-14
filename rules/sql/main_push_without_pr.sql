@@ -1,7 +1,7 @@
 -- id: b91d1720-24cc-48fc-a120-74b8424d6042
 -- title: Commit Landed On main Without A Merged Pull Request
 -- level: high
--- tags: attack.persistence, attack.t1195.002, attack.defense-evasion, attack.t1562
+-- tags: attack.initial-access, attack.t1195.002, attack.defense-impairment, attack.t1685
 -- source: github
 -- author: watrwitchr
 -- date: 2026-12-11
