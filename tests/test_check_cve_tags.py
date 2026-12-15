@@ -61,6 +61,35 @@ class Parsing(unittest.TestCase):
         self.assertEqual(chk.sql_tags(SQL_RULE),
                          ["attack.initial-access", "attack.t1190", "cve.2022-22965"])
 
+    def test_sigma_zero_indent_block(self):
+        text = "title: x\ntags:\n- attack.t1190\n- cve.2099-99999\nlevel: high\n"
+        self.assertEqual(chk.sigma_tags(text), ["attack.t1190", "cve.2099-99999"])
+
+    def test_sigma_multiline_flow(self):
+        text = "title: x\ntags: [attack.t1190,\n  cve.2021-44228,  # comment\n  'cve.2022-0001']\nlevel: high\n"
+        self.assertEqual(chk.sigma_tags(text), ["attack.t1190", "cve.2021-44228", "cve.2022-0001"])
+
+    def test_sigma_scalar(self):
+        self.assertEqual(chk.sigma_tags("title: x\ntags: cve.2021-44228\n"), ["cve.2021-44228"])
+
+    def test_sigma_empty_tags_key_fails(self):
+        for text in ["title: x\ntags:\nlevel: high\n", "title: x\ntags: []\n",
+                     "title: x\ntags: [attack.t1190,\n  cve.2021-44228\n"]:
+            with self.assertRaises(chk.TagError, msg=text):
+                chk.sigma_tags(text)
+
+    def test_sigma_unreadable_form_fails(self):
+        for text in ["title: x\ntags: |\n  cve.2021-44228\n",
+                     "title: x\ntags:\n  cve.2021-44228\n"]:
+            with self.assertRaises(chk.TagError, msg=text):
+                chk.sigma_tags(text)
+
+    def test_sql_continuation_line_fails(self):
+        for nxt in ["--   cve.2021-44228", "-- attack.t1190"]:
+            text = "-- title: x\n-- tags: attack.initial-access\n" + nxt + "\nSELECT 1\n"
+            with self.assertRaises(chk.TagError, msg=nxt):
+                chk.sql_tags(text)
+
     def test_sql_no_header(self):
         self.assertEqual(chk.sql_tags("SELECT 1\n-- tags: cve.2021-44228\n"), [])
 
@@ -90,6 +119,30 @@ class Format(unittest.TestCase):
             self.skipTest(f"intel_bot not importable: {e}")
         for tag in ["cve.2021-44228", "cve.2024-0001", "cve.2024-1234567"]:
             self.assertEqual(intel_bot.cves_of({"tags": [tag]}), {chk.classify(tag)}, tag)
+
+
+class BothParsers(unittest.TestCase):
+    """With PyYAML, every valid form reads the same both ways; a disagreement fails."""
+
+    def setUp(self):
+        self.yaml = chk.load_yaml()
+        if self.yaml is None:
+            self.skipTest("PyYAML not installed; CI installs it")
+
+    def test_forms_agree(self):
+        for text in [SIGMA_BLOCK, SIGMA_FLOW,
+                     "title: x\ntags:\n- attack.t1190\n- cve.2099-99999\nlevel: high\n",
+                     "title: x\ntags: [attack.t1190,\n  cve.2021-44228]\nlevel: high\n",
+                     "title: x\ntags: cve.2021-44228\n",
+                     "title: a\ntags:\n  - cve.2021-44228\n---\ntitle: b\ntags: [cve.2022-0001]\n"]:
+            self.assertEqual(sorted(chk.rule_tags(pathlib.Path("r.yml"), text, self.yaml)),
+                             sorted(chk.yaml_tags(text, self.yaml)), text)
+
+    def test_disagreement_fails(self):
+        # A quoted comma inside a flow list: YAML reads one tag, the simple reader two.
+        text = 'title: x\ntags: ["cve.2021-44228,cve.2022-0001"]\n'
+        with self.assertRaises(chk.TagError):
+            chk.rule_tags(pathlib.Path("r.yml"), text, self.yaml)
 
 
 class RecordState(unittest.TestCase):
@@ -129,7 +182,8 @@ class EndToEnd(unittest.TestCase):
     def test_clean_tree_passes(self):
         code, out = self.run_on({"sigma/a.yml": SIGMA_BLOCK, "sql/b.sql": SQL_RULE})
         self.assertEqual(code, 0, out)
-        self.assertIn("3 cve tag(s) checked (format only), 0 failed", out)
+        self.assertIn("3 cve tag(s) checked (format only", out)
+        self.assertIn(", 0 failed", out)
 
     def test_no_tags_passes(self):
         code, out = self.run_on({"sigma/a.yml": "title: x\ntags:\n  - attack.t1078\n"})
@@ -141,6 +195,11 @@ class EndToEnd(unittest.TestCase):
                                  "sql/b.sql": "-- tags: attack.t1190, cve-2021-44228\nSELECT 1\n"})
         self.assertEqual(code, 1, out)
         self.assertIn("2 failed", out)
+
+    def test_unreadable_tags_fail(self):
+        code, out = self.run_on({"sigma/a.yml": "title: x\ntags:\nlevel: high\n"})
+        self.assertEqual(code, 1, out)
+        self.assertIn("tags key present", out)
 
 
 if __name__ == "__main__":

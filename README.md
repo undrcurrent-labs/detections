@@ -59,6 +59,9 @@ A rule that detects exploitation of one specific CVE names it with a tag in Sigm
 
     -- tags: attack.initial-access, attack.t1190, cve.2021-44228    (SQL rule header)
 
+A SQL rule's tags must all be on its single `-- tags:` line; the checker fails a header that
+continues them on the next line.
+
 Tag only a rule written for that exact CVE, never a behavioural rule that would merely catch
 it along with everything else. The tag is what counts as exact coverage of a CVE on CISA's
 KEV list, as opposed to coverage of its ATT&CK technique only.
