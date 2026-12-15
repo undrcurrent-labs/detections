@@ -1,0 +1,43 @@
+# Imported by the emerging-threats bot from SigmaHQ, under the Detection Rule License 1.1,
+# then tuned against this lab's k3s audit log by watrwitchr. Original author(s) are kept in
+# the author field below.
+# Source: https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/application/kubernetes/audit/kubernetes_audit_events_deleted.yml
+title: Kubernetes Events Deleted
+id: 3132570d-cab2-4561-9ea6-1743644b2290
+related:
+  - id: 225d8b09-e714-479c-a0e4-55e6f29adf35
+    type: derived
+status: experimental
+description: |
+  Kubernetes events were deleted, one by one or all at once. Events are the cluster's own short
+  record of what happened (pods started, images pulled, probes failing), and deleting them is
+  a way to cover tracks before anyone looks.
+  Tuned for this cluster. kubectl delete events --all sends deletecollection, which SigmaHQ's
+  original missed, so both verbs are matched now. Events exist under two API groups (the core
+  one and events.k8s.io); the rule matches both. Deleting a namespace makes k3s's
+  namespace-controller sweep its events: the one time this happened here (2026-12-13, the
+  detection-test namespace), it was that. That controller is left out.
+references:
+  - https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/Delete%20K8S%20events/
+  - https://attack.mitre.org/techniques/T1070/
+author: Leo Tsaousis (@laripping), watrwitchr
+date: 2024-03-26
+modified: 2026-12-15
+tags:
+  - attack.stealth
+  - attack.t1070
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    verb:
+      - delete
+      - deletecollection
+    objectRef.resource: events
+  filter_namespace_teardown:
+    user.username: 'system:serviceaccount:kube-system:namespace-controller'
+  condition: selection and not filter_namespace_teardown
+falsepositives:
+  - None seen here. Events expire on their own after an hour, so nobody needs to delete them.
+level: medium
