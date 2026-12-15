@@ -1,0 +1,58 @@
+# Imported by the emerging-threats bot from SigmaHQ, under the Detection Rule License 1.1,
+# then tuned against this lab's k3s audit log by watrwitchr. Original author(s) are kept in
+# the author field below.
+# Source: https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/application/kubernetes/audit/kubernetes_audit_cronjob_modification.yml
+title: Kubernetes CronJob Or Job Created Or Changed
+id: 0c9b3bda-41a6-4442-9345-356ae86343dc
+related:
+  - id: cd3a808c-c7b7-4c50-a2f3-f4cfcd436435
+    type: similar
+status: experimental
+description: |
+  A CronJob or Job was created, changed or deleted. A CronJob runs a container on a schedule,
+  which makes it the cluster's version of a cron entry: a quiet way to keep a foothold.
+  Tuned for this cluster: no Job or CronJob has been created or changed here since the audit
+  log began (2026-10-23), so any change is worth a look. Kubernetes' own controllers are left
+  out: the cronjob-controller creating each scheduled run, the job-controller, and the
+  namespace-controller sweeping a deleted namespace (the only two matches in seven weeks of this
+  lab's audit log, both from removing detection-test on 2026-12-13). Status
+  updates (the status subresource) are bookkeeping, not changes to what runs.
+references:
+  - https://kubernetes.io/docs/reference/config-api/apiserver-audit.v1/
+  - https://attack.mitre.org/techniques/T1053/007/
+author: kelnage, watrwitchr
+date: 2024-07-11
+modified: 2026-12-15
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1053.007
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    objectRef.apiGroup: batch
+    objectRef.resource:
+      - cronjobs
+      - jobs
+    verb:
+      - create
+      - delete
+      - deletecollection
+      - patch
+      - update
+  filter_status:
+    objectRef.subresource: status
+  filter_controllers:
+    user.username:
+      - 'system:serviceaccount:kube-system:cronjob-controller'
+      - 'system:serviceaccount:kube-system:job-controller'
+      - 'system:serviceaccount:kube-system:namespace-controller'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - k3s's helm-controller runs a Job to install or upgrade a bundled chart (Traefik, if it is
+    turned back on). None has run since the audit log began. When one does, filter it by its
+    service account and the kube-system namespace.
+level: medium
