@@ -6,7 +6,9 @@ description: |
   with no password, so it is a way to act as anyone and leave the trail in their name. The
   details carry who impersonated (impersonator, impersonator_realm); the session's later events
   carry only the impersonated user.
-  Okta equivalent: user.session.impersonation.initiate.
+  Okta has no admin-as-user feature. Its nearest event, user.session.impersonation.initiate,
+  records Okta Support staff entering the tenant: a different actor, the same worry (someone
+  acting with an identity that is not theirs).
 references:
   - https://www.keycloak.org/docs/latest/server_admin/#auditing-and-events
   - https://developer.okta.com/docs/reference/api/event-types/

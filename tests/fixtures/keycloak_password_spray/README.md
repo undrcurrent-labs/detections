@@ -9,3 +9,5 @@ event time plus two seconds.
 |---|---|---|
 | `fires/nine_names_one_address.jsonl` | fire | One address, one password, nine usernames: six real users and three unknown (stored hashed) |
 | `quiet/one_user_four_failures.jsonl` | quiet | Four failures for one user, then a success |
+| `quiet/four_names_one_address.jsonl` | quiet | Four usernames from one address in two minutes: one under the threshold |
+| `quiet/five_names_over_two_hours.jsonl` | quiet | Five usernames from one address, spread over two hours |

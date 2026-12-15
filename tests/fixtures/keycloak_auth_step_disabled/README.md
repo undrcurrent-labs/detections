@@ -9,3 +9,4 @@ ids are removed. Users are `example.com`, addresses RFC5737.
 |---|---|---|
 | `fires/conditional_2fa_disabled.jsonl` | fire | The browser flow's Conditional 2FA step set to DISABLED |
 | `quiet/conditional_2fa_required.jsonl` | quiet | The same event, edited to REQUIRED |
+| `fires/step_deleted.jsonl` | fire | A sign-in flow step deleted (the event edited to a DELETE) |

@@ -16,8 +16,11 @@
 --
 -- Why SQL, not Sigma: it counts distinct usernames per address over a window.
 --
--- Fires at most once per address per clock hour (it skips an address and hour it has already
--- alerted on). The window looks back one hour from the newest failure, by event time.
+-- The window is one hour of event time, ending at the newest failure from that address that
+-- arrived in this run. So a gap in the runner (a wide {since}) does not widen it, and a backlog
+-- that arrives late is judged by when it happened. Failures stored up to a day before this run
+-- are read; an attack whose failures arrive more than a day apart is out of reach.
+-- Fires at most once per address per clock hour of that newest failure.
 --
 -- Contract for SQL rules (the runner relies on it):
 --   * fires only on rows that arrived in [{since}, {until}) by ingested_at, so each is judged once
@@ -28,37 +31,36 @@
 --   * a misconfigured integration retrying with a stale password for several accounts
 
 SELECT
-    last_ts AS timestamp,
-    concat(src_ip, ' failed sign-in as ', toString(names), ' usernames in ', realm,
-           ' within an hour') AS summary,
-    toJSONString(map('src_ip', src_ip, 'realm', realm, 'usernames', toString(names),
-                     'failures', toString(failures), 'key', spray_key)) AS matched,
-    toJSONString(map('src_ip', src_ip, 'first', toString(first_ts),
-                     'last', toString(last_ts))) AS event
+    a.last_ts AS timestamp,
+    concat(a.src_ip, ' failed sign-in as ', toString(uniqExact(f.username)), ' usernames in ',
+           a.realm, ' within an hour') AS summary,
+    toJSONString(map('src_ip', a.src_ip, 'realm', a.realm,
+                     'usernames', toString(uniqExact(f.username)),
+                     'failures', toString(count()),
+                     'key', concat(a.src_ip, '|', toString(toStartOfHour(a.last_ts))))) AS matched,
+    toJSONString(map('src_ip', a.src_ip, 'first', toString(min(f.ts)),
+                     'last', toString(a.last_ts))) AS event
 FROM
 (
-    -- Named last_ts, not timestamp: ClickHouse would read a timestamp alias in WHERE as the
-    -- aggregate itself.
-    SELECT
-        src_ip,
-        realm,
-        min(timestamp)        AS first_ts,
-        max(timestamp)        AS last_ts,
-        uniqExact(username)   AS names,
-        count()               AS failures,
-        countIf(ingested_at >= {since:DateTime64(3)}) AS new_rows,
-        concat(src_ip, '|', toString(toStartOfHour(max(timestamp)))) AS spray_key
+    -- Each address with a failure that arrived in this run, anchored at its newest such failure.
+    SELECT src_ip, realm, max(timestamp) AS last_ts
     FROM logs.identity
-    WHERE timestamp >= {since:DateTime64(3)} - INTERVAL 1 HOUR
-      AND ingested_at < {until:DateTime64(3)}
-      AND source = 'keycloak'
-      AND event_type = 'LOGIN_ERROR'
-      AND error IN ('invalid_user_credentials', 'user_not_found')
-      AND src_ip != ''
+    WHERE ingested_at >= {since:DateTime64(3)} AND ingested_at < {until:DateTime64(3)}
+      AND source = 'keycloak' AND event_type = 'LOGIN_ERROR'
+      AND error IN ('invalid_user_credentials', 'user_not_found') AND src_ip != ''
     GROUP BY src_ip, realm
-)
-WHERE names >= 5
-  AND new_rows > 0
-  AND spray_key NOT IN (
-      SELECT JSONExtractString(matched, 'key') FROM logs.alerts
-      WHERE rule_id = '9e1d0c57-0a3f-4f7b-a9e2-5c64d1b0e8a1')
+) AS a
+INNER JOIN
+(
+    SELECT src_ip, realm, username, timestamp AS ts
+    FROM logs.identity
+    WHERE ingested_at >= {since:DateTime64(3)} - INTERVAL 1 DAY AND ingested_at < {until:DateTime64(3)}
+      AND source = 'keycloak' AND event_type = 'LOGIN_ERROR'
+      AND error IN ('invalid_user_credentials', 'user_not_found') AND src_ip != ''
+) AS f ON f.src_ip = a.src_ip AND f.realm = a.realm
+WHERE f.ts > a.last_ts - INTERVAL 1 HOUR AND f.ts <= a.last_ts
+GROUP BY a.src_ip, a.realm, a.last_ts
+HAVING uniqExact(f.username) >= 5
+   AND concat(a.src_ip, '|', toString(toStartOfHour(a.last_ts))) NOT IN (
+       SELECT JSONExtractString(matched, 'key') FROM logs.alerts
+       WHERE rule_id = '9e1d0c57-0a3f-4f7b-a9e2-5c64d1b0e8a1')

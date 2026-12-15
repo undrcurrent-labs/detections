@@ -18,7 +18,8 @@
 -- Okta equivalent: user.session.start with outcome SUCCESS from a client.ipAddress not seen for
 -- that actor.alternateId in 30 days.
 --
--- Why SQL, not Sigma: it compares each sign-in with the user's history.
+-- Why SQL, not Sigma: it compares each sign-in with the user's history. History is read by when
+-- it arrived (31 days) and judged by when it happened (the 30 days before the sign-in).
 --
 -- Contract for SQL rules (the runner relies on it):
 --   * fires only on rows that arrived in [{since}, {until}) by ingested_at, so each is judged once
@@ -47,7 +48,7 @@ INNER JOIN
 (
     SELECT actor_id, timestamp AS ts, src_ip
     FROM logs.identity
-    WHERE timestamp >= {since:DateTime64(3)} - INTERVAL 30 DAY
+    WHERE ingested_at >= {since:DateTime64(3)} - INTERVAL 31 DAY AND ingested_at < {until:DateTime64(3)}
       AND source = 'keycloak' AND event_type = 'LOGIN' AND actor_id != ''
 ) AS h ON h.actor_id = s.actor_id
 WHERE h.ts < s.timestamp AND h.ts >= s.timestamp - INTERVAL 30 DAY

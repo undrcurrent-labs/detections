@@ -9,3 +9,4 @@ ids are removed. Users are `example.com`, addresses RFC5737.
 |---|---|---|
 | `fires/added_to_admins.jsonl` | fire | erin added to the admins group |
 | `quiet/added_to_analysts.jsonl` | quiet | The same event, edited to the analysts group |
+| `fires/added_to_admins_subgroup.jsonl` | fire | erin added to /admins/oncall, a subgroup (the event edited) |

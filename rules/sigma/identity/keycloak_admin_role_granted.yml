@@ -9,7 +9,13 @@ description: |
   that is a credential, not a person, holding the role.
   Okta equivalent: user.account.privilege.grant ("A User's admin privileges changed"). The
   logic carries over; the field names do not.
-  The target user or client is in resource_path; who granted it is actor_id.
+  It also fires when one of those roles is added inside another role (a composite): adding
+  realm-admin to a role users already hold, worst case default-roles-lab, makes every holder an
+  admin with no role-mapping event at all.
+  Role names are matched exactly, so manage-account (in every user's default set) and custom
+  roles with admin in their name do not fire. A custom role that is made powerful by its own
+  composites is caught only when those composites are added.
+  The target user, client or role is in resource_path; who granted it is actor_id.
 references:
   - https://www.keycloak.org/docs/latest/server_admin/#auditing-and-events
   - https://developer.okta.com/docs/reference/api/event-types/
@@ -23,19 +29,22 @@ logsource:
   product: keycloak
   service: events
 detection:
-  selection:
+  mapping:
     source: keycloak
     event_type: CREATE
     resource_type:
       - CLIENT_ROLE_MAPPING
       - REALM_ROLE_MAPPING
+  composite:
+    source: keycloak
+    event_type: CREATE
+    resource_type:
+      - REALM_ROLE
+      - CLIENT_ROLE
+    resource_path|contains: /composites
   powerful:
-    target_name|contains:
-      - admin
-      - manage-
-      - impersonation
-      - create-client
-  condition: selection and powerful
+    target_name|re: '(^|,)(realm-admin|admin|manage-(users|clients|realm|authorization|identity-providers|events)|impersonation|create-client)(,|$)'
+  condition: (mapping or composite) and powerful
 falsepositives:
   - Onboarding a new administrator. Triage asks who granted it, to whom, and whether a change was expected.
 level: high
