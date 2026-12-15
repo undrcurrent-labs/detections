@@ -10,6 +10,7 @@ API server writes them. Synthetic: written from the real events' shape in the la
 | `fires/legacy_post_exec.jsonl` | fire | An older client's exec, sent as create |
 | `fires/refused_exec.jsonl` | fire | An exec the API server refused (403): logged only at the end, still worth knowing |
 | `fires/attach.jsonl` | fire | kubectl attach to a running container |
+| `fires/kubectl_debug.jsonl` | fire | kubectl debug adding an ephemeral container to a running pod |
 | `quiet/exec_stream_end.jsonl` | quiet | The closing record of the same exec (ResponseComplete, code 101): already alerted on at the start |
 | `quiet/pod_logs.jsonl` | quiet | kubectl logs: reads output, runs nothing |
 | `quiet/port_forward.jsonl` | quiet | kubectl port-forward: a different action, not a command |

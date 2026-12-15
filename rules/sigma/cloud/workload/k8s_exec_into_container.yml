@@ -3,7 +3,10 @@
 # the author field below.
 # Source: https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/application/kubernetes/audit/kubernetes_audit_exec_into_container.yml
 title: Command Run Inside A Running Kubernetes Container
-id: a1b0ca4e-7835-413e-8471-3ff2b8a66be6
+id: 0d2d34eb-e9f9-442d-9785-f8b38103bcc3
+related:
+  - id: a1b0ca4e-7835-413e-8471-3ff2b8a66be6
+    type: derived
 status: experimental
 description: |
   Someone ran a command inside a running container, or attached to one, through the Kubernetes
@@ -14,7 +17,11 @@ description: |
   fire here: every exec in this lab's audit log is a get. Both verbs are matched now.
   A long-running request is logged twice, when the stream starts and when it ends. The rule keys
   on the start (code 101, switching protocols) so it fires at once and once only, and on any
-  refused attempt, which is logged only at the end.
+  refused attempt, which is logged only at the end. kubectl debug, which adds an ephemeral
+  container to a running pod, is matched too.
+  Not covered: running a command through the kubelet directly (port 10250, or the API's
+  nodes/proxy), which never touches pods/exec. The audit policy doesn't log reads of
+  nodes/proxy today; that is a gap for the runtime (eBPF) pack.
 references:
   - https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/Exec%20into%20container/
   - https://attack.mitre.org/techniques/T1609/
@@ -37,11 +44,18 @@ detection:
     objectRef.subresource:
       - exec
       - attach
+  # kubectl debug adds an ephemeral container to a running pod: a new shell in its namespaces.
+  selection_debug:
+    verb:
+      - patch
+      - update
+    objectRef.resource: pods
+    objectRef.subresource: ephemeralcontainers
   # The same session's closing record, after a successful start: already alerted on.
   filter_stream_end:
     stage: ResponseComplete
     responseStatus.code: 101
-  condition: selection and not filter_stream_end
+  condition: (selection and not filter_stream_end) or selection_debug
 falsepositives:
   - The owner debugging a workload with kubectl exec. On this cluster that is the only exec
     seen so far (two, both by system:admin). Triage asks whether the owner did it.
