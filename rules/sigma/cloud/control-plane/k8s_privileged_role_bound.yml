@@ -1,0 +1,59 @@
+title: Kubernetes Cluster-Admin, Admin Or Edit Role Bound, Or A Binding Refused
+id: 6f0d7c52-3b1e-4f7a-9c2d-8e41a5b06d13
+status: experimental
+description: |
+  A RoleBinding or ClusterRoleBinding was created or changed so that it grants cluster-admin,
+  admin or edit. Whoever it names gains full control of the cluster (cluster-admin) or of a
+  namespace (admin), or can read its Secrets and exec into its pods (edit), and keeps it after
+  the credential that made the binding is gone: the usual way to turn a stolen session into
+  lasting access.
+  Matched on the role named in the stored binding (responseObject), which a patch of its
+  subjects only shows there, and on the request (requestObject). Any binding write the API
+  refused (403) is matched too: a request the authorizer forbids is logged without its body,
+  so the role it asked for is unknown, and an attempt to bind is worth a look either way.
+  A custom role granting everything is the wildcard rule's to catch.
+  Tuned for this cluster: from 2026-10-23 to 2026-12-15 only the API server's own bootstrap
+  (system:apiserver) bound these roles. It and k3s's supervisor, which applies the bundled
+  manifests at start, are left out; both run as the node itself.
+references:
+  - https://kubernetes.io/docs/reference/access-authn-authz/rbac/#user-facing-roles
+  - https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/Cluster-admin%20binding/
+  - https://attack.mitre.org/techniques/T1098/006/
+author: watrwitchr
+date: 2026-12-15
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098.006
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    verb:
+      - create
+      - update
+      - patch
+    objectRef.apiGroup: rbac.authorization.k8s.io
+    objectRef.resource:
+      - clusterrolebindings
+      - rolebindings
+  selection_role:
+    - responseObject.roleRef.name:
+        - cluster-admin
+        - admin
+        - edit
+    - requestObject.roleRef.name:
+        - cluster-admin
+        - admin
+        - edit
+  refused:
+    responseStatus.code: 403
+  filter_bootstrap:
+    user.username:
+      - system:apiserver
+      - system:k3s-supervisor
+  condition: selection and (selection_role or refused) and not filter_bootstrap
+falsepositives:
+  - The owner granting a person or tool admin or edit on purpose. Triage asks who made the binding and for whom.
+level: high

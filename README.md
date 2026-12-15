@@ -29,7 +29,7 @@ Rules are grouped into detection packs, the same packs the platform overview sho
 and SQL each keep their own tree, because each engine loads its own folder.
 
     rules/sigma/cloud/workload/        Risky workloads, such as privileged pods (Kubernetes audit log)
-    rules/sigma/cloud/control-plane/   Cloud and Kubernetes API and identity actions: events deleted, admission changes
+    rules/sigma/cloud/control-plane/   Cloud and Kubernetes API and identity actions: RBAC grants, tokens, Secrets, impersonation, events deleted, admission changes
     rules/sigma/cloud/data-layer/      Storage and database access (planned)
     rules/sigma/ci-cd/                 CI/CD and source control: GitHub audit log, supply chain
     rules/sigma/identity/              Identity and access

@@ -1,0 +1,70 @@
+title: Kubernetes Role Grants Wildcard Or Escalation Verbs
+id: 2c8b5e19-7a43-4d0e-b6f1-93d27e0a4c58
+status: experimental
+description: |
+  A Role or ClusterRole was created or changed so that it grants every verb or every resource
+  (a wildcard), or one of the three verbs that let a holder raise its own power: escalate (grant
+  permissions it does not have), bind (bind any role) or impersonate (act as another user,
+  group or service account). A role like this is cluster-admin under another name, which is
+  why it is a favourite for hiding a backdoor in plain sight. A ClusterRole with an aggregation
+  rule is matched too: the cluster fills it with the rules of every role its selector names, so
+  one that selects the built-in roles becomes cluster-admin without a wildcard in sight.
+  Tuned for this cluster: k3s's API server and supervisor create such roles at start, and the
+  clusterrole-aggregation-controller rewrites the built-in admin, edit and view roles, which
+  include impersonate on service accounts. Those are left out, the controller only for those
+  three roles. Any change to a role that already grants these verbs fires again (a label added,
+  a chart upgraded): read the change, not only the role. Nothing else did so from
+  2026-10-23 to 2026-12-15.
+references:
+  - https://kubernetes.io/docs/concepts/security/rbac-good-practices/#privilege-escalation-risks
+  - https://attack.mitre.org/techniques/T1098/006/
+author: watrwitchr
+date: 2026-12-15
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098.006
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    verb:
+      - create
+      - update
+      - patch
+    objectRef.apiGroup: rbac.authorization.k8s.io
+    objectRef.resource:
+      - clusterroles
+      - roles
+  # A bare * is a Sigma wildcard; \* is the literal asterisk Kubernetes uses for "all".
+  selection_grant:
+    - responseObject.rules.verbs:
+        - '\*'
+        - escalate
+        - bind
+        - impersonate
+    - responseObject.rules.resources: '\*'
+    - requestObject.rules.verbs:
+        - '\*'
+        - escalate
+        - bind
+        - impersonate
+    - requestObject.rules.resources: '\*'
+  selection_aggregation:
+    - requestObject.aggregationRule|exists: true
+    - responseObject.aggregationRule|exists: true
+  filter_system:
+    user.username:
+      - system:apiserver
+      - system:k3s-supervisor
+  filter_aggregation_controller:
+    user.username: system:serviceaccount:kube-system:clusterrole-aggregation-controller
+    objectRef.name:
+      - admin
+      - edit
+      - view
+  condition: selection and (selection_grant or selection_aggregation) and not 1 of filter_*
+falsepositives:
+  - Installing an operator or controller whose manifest ships a broad ClusterRole. Read the role's rules before trusting the chart.
+level: medium

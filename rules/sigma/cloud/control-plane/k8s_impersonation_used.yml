@@ -1,0 +1,32 @@
+title: Kubernetes Request Made While Impersonating Another Identity
+id: 7e2a9c40-8b16-4f5d-9e03-c4b81d6a27f9
+status: experimental
+description: |
+  A request was made through the Kubernetes API with impersonation headers (kubectl --as or
+  --as-group), so it ran with another user's, group's or service account's permissions. It is
+  legitimate admin tooling, and it is also how a holder of the impersonate verb becomes anyone,
+  including cluster-admin. Nothing on this cluster has impersonated anyone: none in 1.3 million
+  audit events from 2026-10-23 to 2026-12-15, so every one is worth a look.
+  Only requests the audit policy records are seen: writes of any kind, and reads of RBAC
+  objects, service accounts and Secrets. An impersonated read of anything else (pods included)
+  is a blind spot, and so is a refused attempt: Kubernetes records impersonation only when it
+  succeeds. ATT&CK has no Kubernetes impersonation technique; Valid Accounts is the nearest.
+references:
+  - https://kubernetes.io/docs/reference/access-authn-authz/authentication/#user-impersonation
+  - https://attack.mitre.org/techniques/T1078/
+author: watrwitchr
+date: 2026-12-15
+tags:
+  - attack.privilege-escalation
+  - attack.stealth
+  - attack.t1078
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    impersonatedUser.username|exists: true
+  condition: selection
+falsepositives:
+  - The owner checking what a service account can do with kubectl --as. Triage asks who impersonated whom.
+level: high

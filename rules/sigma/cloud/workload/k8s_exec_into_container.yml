@@ -12,7 +12,7 @@ description: |
   Someone ran a command inside a running container, or attached to one, through the Kubernetes
   API: kubectl exec or kubectl attach. It hands the caller a shell in the workload, with its
   service account token, its secrets and its network position.
-  Tuned for this cluster. Since Kubernetes 1.30, kubectl opens exec over a WebSocket, so the API
+  Tuned for this cluster. Since Kubernetes 1.31, kubectl opens exec over a WebSocket, so the API
   server logs the verb as get, not create. SigmaHQ's original matched create only and would never
   fire here: every exec in this lab's audit log is a get. Both verbs are matched now.
   A long-running request is logged twice, when the stream starts and when it ends. The rule keys

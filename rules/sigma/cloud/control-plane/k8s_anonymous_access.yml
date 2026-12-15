@@ -1,0 +1,60 @@
+title: Kubernetes Anonymous Access Granted Or Used
+id: 1b5f8d26-9c3a-4e71-a4d8-6f20e7b9c145
+status: experimental
+description: |
+  A role was bound to everyone: the anonymous user, every unauthenticated request, every
+  authenticated identity, or every service account in the cluster. Or the API answered an anonymous request it allowed. Any of these
+  opens the cluster to anyone who can reach it, the misconfiguration behind most exposed
+  clusters found on the internet.
+  On this cluster anonymous authentication is turned off (k3s runs the API server with
+  anonymous-auth=false), so the second half can only fire if someone turns it back on. The
+  audit policy records every anonymous request, reads included. Binding a role to
+  system:authenticated is matched too: on a cluster that trusts an outside identity provider it
+  means everyone that provider knows.
+references:
+  - https://kubernetes.io/docs/reference/access-authn-authz/authentication/#anonymous-requests
+  - https://attack.mitre.org/techniques/T1078/001/
+  - https://attack.mitre.org/techniques/T1098/006/
+author: watrwitchr
+date: 2026-12-15
+tags:
+  - attack.initial-access
+  - attack.persistence
+  - attack.t1078.001
+  - attack.t1098.006
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection_bind:
+    verb:
+      - create
+      - update
+      - patch
+    objectRef.resource:
+      - clusterrolebindings
+      - rolebindings
+  selection_bind_everyone:
+    - responseObject.subjects.name:
+        - system:anonymous
+        - system:unauthenticated
+        - system:authenticated
+        - system:serviceaccounts
+    - requestObject.subjects.name:
+        - system:anonymous
+        - system:unauthenticated
+        - system:authenticated
+        - system:serviceaccounts
+  selection_anonymous:
+    user.username: system:anonymous
+  # Refused: authentication failed (401) or the request was not allowed (403).
+  filter_anonymous_refused:
+    responseStatus.code:
+      - 401
+      - 403
+  filter_bootstrap:
+    user.username: system:apiserver
+  condition: ((selection_bind and selection_bind_everyone) or (selection_anonymous and not filter_anonymous_refused)) and not filter_bootstrap
+falsepositives:
+  - None expected on this cluster. Kubernetes' own bootstrap binds a few discovery roles to system:authenticated, which is why the API server's bootstrap is left out.
+level: high

@@ -8,7 +8,10 @@ writes them at `RequestResponse` level.
 | `fires/privileged_container.jsonl` | fire | The 2026-10-23 research pod `trainer-gpu0`, scrubbed: `privileged: true` and a `hostPath` volume |
 | `fires/host_pid.jsonl` | fire | A pod sharing the node's process namespace, no privileged flag |
 | `fires/privileged_init_container.jsonl` | fire | Privilege hidden in an init container, ordinary main container |
+| `fires/privileged_debug_container.jsonl` | fire | `kubectl debug --profile=sysadmin`: a privileged debug container patched into a running pod (synthetic) |
 | `quiet/ordinary_pod.jsonl` | quiet | A plain pod with no host access |
+| `quiet/plain_debug_container.jsonl` | quiet | `kubectl debug` with no privilege (synthetic) |
+| `quiet/plain_debug_container_on_host_network_pod.jsonl` | quiet | A non-privileged debug container added to a host-network pod: the pod's own access is not the debug container's (synthetic) |
 | `quiet/scheduler_binding.jsonl` | quiet | The scheduler's `pods/binding` call for a privileged pod: not a creation |
 | `quiet/local_path_helper.jsonl` | quiet | k3s local-path-provisioner helper pod with a `hostPath` volume |
 
