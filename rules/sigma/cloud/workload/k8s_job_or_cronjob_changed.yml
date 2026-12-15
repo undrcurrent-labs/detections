@@ -3,10 +3,12 @@
 # the author field below.
 # Source: https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/application/kubernetes/audit/kubernetes_audit_cronjob_modification.yml
 title: Kubernetes CronJob Or Job Created Or Changed
-id: 0c9b3bda-41a6-4442-9345-356ae86343dc
+id: 78580c3d-fdc3-4d90-bcb4-5461f48aa18f
 related:
   - id: cd3a808c-c7b7-4c50-a2f3-f4cfcd436435
     type: similar
+  - id: 0c9b3bda-41a6-4442-9345-356ae86343dc
+    type: derived
 status: experimental
 description: |
   A CronJob or Job was created, changed or deleted. A CronJob runs a container on a schedule,
@@ -15,7 +17,8 @@ description: |
   log began (2026-10-23), so any change is worth a look. Kubernetes' own controllers are left
   out: the cronjob-controller creating each scheduled run, the job-controller, and the
   namespace-controller sweeping a deleted namespace (the only two matches in seven weeks of this
-  lab's audit log, both from removing detection-test on 2026-12-13). Status
+  lab's audit log, both from removing detection-test on 2026-12-13), and the two controllers
+  that clean up finished or orphaned Jobs. Status
   updates (the status subresource) are bookkeeping, not changes to what runs.
 references:
   - https://kubernetes.io/docs/reference/config-api/apiserver-audit.v1/
@@ -50,6 +53,10 @@ detection:
       - 'system:serviceaccount:kube-system:cronjob-controller'
       - 'system:serviceaccount:kube-system:job-controller'
       - 'system:serviceaccount:kube-system:namespace-controller'
+      # Deletes finished Jobs that set ttlSecondsAfterFinished (most charts and k3s's own do).
+      - 'system:serviceaccount:kube-system:ttl-after-finished-controller'
+      # Deletes a CronJob's Jobs when the CronJob itself is deleted (that delete still fires).
+      - 'system:serviceaccount:kube-system:generic-garbage-collector'
   condition: selection and not 1 of filter_*
 falsepositives:
   - k3s's helm-controller runs a Job to install or upgrade a bundled chart (Traefik, if it is
