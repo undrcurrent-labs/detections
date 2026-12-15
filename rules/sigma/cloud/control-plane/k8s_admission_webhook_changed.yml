@@ -1,0 +1,52 @@
+# Imported by the emerging-threats bot from SigmaHQ, under the Detection Rule License 1.1,
+# then tuned against this lab's k3s audit log by watrwitchr. Original author(s) are kept in
+# the author field below.
+# Source: https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/application/kubernetes/audit/kubernetes_audit_change_admission_controller.yml
+title: Kubernetes Admission Webhook Created Or Changed
+id: eed82177-38f5-4299-8a76-098d50d225ab
+related:
+  - id: 6ad91e31-53df-4826-bd27-0166171c8040
+    type: similar
+status: experimental
+description: |
+  A mutating or validating admission webhook was created, changed or deleted. Every request to
+  create or change an object passes through these webhooks first, so whoever controls one can
+  read every object sent to the API (secrets included), rewrite pods as they are created (add a
+  sidecar, a host mount, a different image), or switch off a policy check.
+  Tuned for this cluster: no webhook configuration has been created or changed since the audit
+  log began (2026-10-23), and k3s ships none, so there is nothing to filter. That rarity, and
+  what a webhook can do, is why this lab runs it at high, not SigmaHQ's medium.
+  ATT&CK has no technique for admission webhooks. The closest is Container API (T1552.007),
+  for reading credentials through the API, which is what a mutating webhook can be set up to do.
+  SigmaHQ's tag for Valid Accounts (T1078) is dropped: nothing here involves an account.
+references:
+  - https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/
+  - https://security.padok.fr/en/blog/kubernetes-webhook-attackers
+  - https://attack.mitre.org/techniques/T1552/007/
+author: kelnage, watrwitchr
+date: 2024-07-11
+modified: 2026-12-15
+tags:
+  - attack.credential-access
+  - attack.t1552.007
+  - attack.persistence
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    objectRef.apiGroup: admissionregistration.k8s.io
+    objectRef.resource:
+      - mutatingwebhookconfigurations
+      - validatingwebhookconfigurations
+    verb:
+      - create
+      - delete
+      - deletecollection
+      - patch
+      - update
+  condition: selection
+falsepositives:
+  - Installing a policy engine or service mesh (Kyverno, Gatekeeper, Istio) creates webhooks.
+    None runs here. When one is installed, expect a burst of these at install time.
+level: high

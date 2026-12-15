@@ -1,1 +1,0 @@
-{"objectRef": {"apiGroup": "admissionregistration.k8s.io", "resource": "mutatingwebhookconfigurations"}, "verb": "create"}
