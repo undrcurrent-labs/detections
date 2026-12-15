@@ -78,6 +78,46 @@
       "comment": "Passes CI tests: SSH Login To The SIEM Host From An Unknown Source (SQL)",
       "enabled": true,
       "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1609",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Command Run Inside A Running Kubernetes Container (Sigma, Cloud: Workload)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1036.005",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Pod Created In kube-system By Something Other Than Its Controllers (Sigma, Cloud: Workload)",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1053.007",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Kubernetes CronJob Or Job Created Or Changed (Sigma, Cloud: Workload)",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1070",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Kubernetes Events Deleted (Sigma, Cloud: Control plane)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1552.007",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Kubernetes Admission Webhook Created Or Changed (Sigma, Cloud: Control plane)",
+      "enabled": true,
+      "showSubtechniques": true
     }
   ],
   "gradient": {
