@@ -136,3 +136,21 @@ jobs:
           "$RUNNER_TEMP/ch/clickhouse" local --version
       - name: every SQL rule against its fixtures (clickhouse-local, no server)
         run: python3 tests/run_sql_rule_tests.py --clickhouse "$RUNNER_TEMP/ch/clickhouse"
+
+  cve-tags:
+    name: cve tags well formed, checker unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      # Only so the test that compares against the intel bot's cves_of() can import it.
+      # The checker itself is standard library only.
+      - run: python3 -m pip install --quiet pyyaml==6.0.3
+      - name: unit tests
+        run: python3 -I -m unittest discover -s tests -p 'test_*.py' -v
+      - name: cve tag format (offline)
+        run: python3 -I scripts/check_cve_tags.py
