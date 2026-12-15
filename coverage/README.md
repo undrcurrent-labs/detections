@@ -11,14 +11,15 @@ Enterprise v20.1 (the detection canary has no technique, so it is left out), for
 To view it, open the [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/),
 choose **Open Existing Layer**, then **Upload from local**, and pick the file.
 
-Today: 16 of the 195 parent techniques in that filtered matrix are covered, 2 of them
+Today: 17 of the 195 parent techniques in that filtered matrix are covered, 2 of them
 proven live (T1610 Deploy Container, T1611 Escape to Host). Five come from the Kubernetes audit
 rules tuned from SigmaHQ on 2026-12-15: T1609, T1036 (via T1036.005), T1053 (via T1053.007),
 T1070 and T1552 (via T1552.007). The Kubernetes RBAC rules of the same day add T1098 (via
 T1098.006 Additional Container Cluster Roles) and T1528 Steal Application Access Token, and
 reach T1078 and T1552.007 again from the Kubernetes side. The Keycloak identity rules of the same
-day add T1110 Brute Force (spraying and guessing) and T1556 Modify Authentication Process (via
-T1556.006, a second factor removed), and reach T1098 and T1078 from the identity provider. Adding
+day add T1110 Brute Force (spraying and guessing), T1556 Modify Authentication Process (via
+T1556.006, a second factor removed) and T1136 Create Account (via T1136.003, a new client with a
+service account), and reach T1098 and T1078 from the identity provider. Adding
 them also added the Identity Provider platform to the filter, which brings one more parent
 technique into the matrix (T1484 Domain or Tenant Policy Modification, not covered).
 
