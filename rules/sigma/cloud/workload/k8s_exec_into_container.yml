@@ -1,0 +1,48 @@
+# Imported by the emerging-threats bot from SigmaHQ, under the Detection Rule License 1.1,
+# then tuned against this lab's k3s audit log by watrwitchr. Original author(s) are kept in
+# the author field below.
+# Source: https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/application/kubernetes/audit/kubernetes_audit_exec_into_container.yml
+title: Command Run Inside A Running Kubernetes Container
+id: a1b0ca4e-7835-413e-8471-3ff2b8a66be6
+status: experimental
+description: |
+  Someone ran a command inside a running container, or attached to one, through the Kubernetes
+  API: kubectl exec or kubectl attach. It hands the caller a shell in the workload, with its
+  service account token, its secrets and its network position.
+  Tuned for this cluster. Since Kubernetes 1.30, kubectl opens exec over a WebSocket, so the API
+  server logs the verb as get, not create. SigmaHQ's original matched create only and would never
+  fire here: every exec in this lab's audit log is a get. Both verbs are matched now.
+  A long-running request is logged twice, when the stream starts and when it ends. The rule keys
+  on the start (code 101, switching protocols) so it fires at once and once only, and on any
+  refused attempt, which is logged only at the end.
+references:
+  - https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/Exec%20into%20container/
+  - https://attack.mitre.org/techniques/T1609/
+  - https://kubernetes.io/blog/2024/08/20/websockets-transition/
+author: Leo Tsaousis (@laripping), watrwitchr
+date: 2024-03-26
+modified: 2026-12-15
+tags:
+  - attack.execution
+  - attack.t1609
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    verb:
+      - create
+      - get
+    objectRef.resource: pods
+    objectRef.subresource:
+      - exec
+      - attach
+  # The same session's closing record, after a successful start: already alerted on.
+  filter_stream_end:
+    stage: ResponseComplete
+    responseStatus.code: 101
+  condition: selection and not filter_stream_end
+falsepositives:
+  - The owner debugging a workload with kubectl exec. On this cluster that is the only exec
+    seen so far (two, both by system:admin). Triage asks whether the owner did it.
+level: medium
