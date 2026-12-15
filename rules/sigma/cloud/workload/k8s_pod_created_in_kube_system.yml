@@ -1,0 +1,75 @@
+# Imported by the emerging-threats bot from SigmaHQ, under the Detection Rule License 1.1,
+# then tuned against this lab's k3s audit log by watrwitchr. Original author(s) are kept in
+# the author field below.
+# Source: https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/application/kubernetes/audit/kubernetes_audit_pod_in_system_namespace.yml
+title: Pod Or Workload Created In kube-system Outside Its Controllers
+id: f4f15be4-2fb0-488a-b8ca-388686a092a6
+related:
+  - id: a80d927d-ac6e-443f-a867-e8d6e3897318
+    type: derived
+status: experimental
+description: |
+  A pod was created directly in kube-system, the cluster's own namespace, by anyone other than
+  the controllers that normally start pods there. A backdoor pod named like a system one (for
+  example kube-proxy-bv61v) hides among the real ones, and kube-system pods often hold the
+  most powerful service accounts.
+  Tuned for this cluster: since 2026-10-23, every pod created in kube-system came from the
+  replicaset-controller (coredns, metrics-server, local-path-provisioner after their Deployments
+  changed) or from k3s's local-path-provisioner helper pods. Those are left out by service
+  account, and the helper pods by name as well. A person creating a pod there directly is not.
+  The same backdoor can arrive one step up: a Deployment, DaemonSet or StatefulSet created or
+  changed in kube-system, whose pods then come from the controllers. Those changes are matched
+  too. Here they come from k3s's own supervisor, which applies the bundled manifests (left
+  out), and from the owner's 4 patches in seven weeks, which are worth a look anyway.
+references:
+  - https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/Pod%20or%20container%20name%20similarily/
+  - https://attack.mitre.org/techniques/T1036/005/
+author: Leo Tsaousis (@laripping), watrwitchr
+date: 2024-03-26
+modified: 2026-12-15
+tags:
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    verb: create
+    objectRef.resource: pods
+    objectRef.namespace: kube-system
+  selection_workload:
+    verb:
+      - create
+      - patch
+      - update
+    objectRef.apiGroup: apps
+    objectRef.resource:
+      - deployments
+      - daemonsets
+      - statefulsets
+    objectRef.namespace: kube-system
+  # The scheduler's binding call is a create on pods/binding, not a new pod; scale and status
+  # changes on a workload are not a change to what runs.
+  filter_subresource:
+    objectRef.subresource|exists: true
+  # Controllers that start pods for Deployments, DaemonSets, Jobs and StatefulSets.
+  filter_controllers:
+    user.username:
+      - 'system:serviceaccount:kube-system:replicaset-controller'
+      - 'system:serviceaccount:kube-system:daemon-set-controller'
+      - 'system:serviceaccount:kube-system:job-controller'
+      - 'system:serviceaccount:kube-system:statefulset-controller'
+      # k3s applying its bundled manifests (coredns, metrics-server, local-path-provisioner)
+      - 'system:k3s-supervisor'
+  # k3s's local-path-provisioner starts short-lived helper pods when a volume is created.
+  filter_local_path_helper:
+    objectRef.name|startswith: 'helper-pod-'
+    user.username: 'system:serviceaccount:kube-system:local-path-provisioner-service-account'
+  condition: 1 of selection* and not 1 of filter_*
+falsepositives:
+  - The owner deploying a cluster add-on by hand with a bare pod. Add-ons normally arrive as a
+    Deployment or DaemonSet, whose pods come from the controllers left out above.
+  - The owner patching a kube-system Deployment, for a restart or a resource change. That
+    happened 4 times since 2026-10-23. Triage asks whether the owner did it.
+level: medium
