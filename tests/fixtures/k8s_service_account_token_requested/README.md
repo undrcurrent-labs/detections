@@ -1,8 +1,8 @@
 # Fixtures: k8s_service_account_token_requested
 
 Kubernetes audit events (`audit.k8s.io/v1`, one JSON object per line), shaped like the k3s API
-server's. All synthetic: documentation IPs (`192.0.2.0/24`), `example.com` names and made-up audit
-IDs.
+server's. All synthetic: documentation IPs (`192.0.2.0/24`), `example.com` and
+`example.internal` names, and made-up audit IDs.
 
 | File | Expect | What it is |
 |---|---|---|

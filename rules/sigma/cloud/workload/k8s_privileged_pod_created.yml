@@ -7,7 +7,9 @@ description: |
   these hands the pod most of the node, and is the usual first step towards escaping to the host.
   Also matched: a privileged debug container added to a running pod (kubectl debug
   --profile=sysadmin), which arrives as a patch on pods/ephemeralcontainers rather than a new
-  pod. Its body is logged since the audit policy change of 2026-12-15.
+  pod. Its body is logged since the audit policy change of 2026-12-15. Only the debug
+  container's own privileged flag counts there; added capabilities (the netadmin profile, or a
+  custom one with SYS_ADMIN) are not matched yet.
 references:
   - https://attack.mitre.org/techniques/T1610/
   - https://attack.mitre.org/techniques/T1611/
@@ -28,6 +30,7 @@ detection:
     verb: create
     objectRef.resource: pods
   selection_debug_container:
+    requestObject.spec.ephemeralContainers.securityContext.privileged: true
     verb:
       - patch
       - update
@@ -50,7 +53,7 @@ detection:
     objectRef.namespace: kube-system
     objectRef.name|startswith: 'helper-pod-'
     user.username: 'system:serviceaccount:kube-system:local-path-provisioner-service-account'
-  condition: ((selection_create and not filter_create_subresource) or selection_debug_container) and selection_privileged and not filter_local_path_helper
+  condition: ((selection_create and not filter_create_subresource and selection_privileged) or selection_debug_container) and not filter_local_path_helper
 falsepositives:
   - CNI, storage and monitoring agents that need node access. None run that way on this cluster
     today; add them to a filter by name, namespace and service account when they arrive.

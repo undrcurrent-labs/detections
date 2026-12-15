@@ -2,8 +2,8 @@ title: Kubernetes Anonymous Access Granted Or Used
 id: 1b5f8d26-9c3a-4e71-a4d8-6f20e7b9c145
 status: experimental
 description: |
-  A role was bound to everyone: the anonymous user, every unauthenticated request, or every
-  authenticated identity. Or the API answered an anonymous request it allowed. Any of these
+  A role was bound to everyone: the anonymous user, every unauthenticated request, every
+  authenticated identity, or every service account in the cluster. Or the API answered an anonymous request it allowed. Any of these
   opens the cluster to anyone who can reach it, the misconfiguration behind most exposed
   clusters found on the internet.
   On this cluster anonymous authentication is turned off (k3s runs the API server with
@@ -39,10 +39,12 @@ detection:
         - system:anonymous
         - system:unauthenticated
         - system:authenticated
+        - system:serviceaccounts
     - requestObject.subjects.name:
         - system:anonymous
         - system:unauthenticated
         - system:authenticated
+        - system:serviceaccounts
   selection_anonymous:
     user.username: system:anonymous
   # Refused: authentication failed (401) or the request was not allowed (403).
