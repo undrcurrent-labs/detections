@@ -28,25 +28,37 @@
 --   * a misconfigured integration retrying with a stale password for several accounts
 
 SELECT
-    max(timestamp) AS timestamp,
-    concat(src_ip, ' failed sign-in as ', toString(uniqExact(username)), ' usernames in ',
-           realm, ' within an hour') AS summary,
-    toJSONString(map('src_ip', src_ip, 'realm', realm,
-                     'usernames', toString(uniqExact(username)),
-                     'failures', toString(count()),
-                     'key', concat(src_ip, '|', toString(toStartOfHour(max(timestamp)))))) AS matched,
-    toJSONString(map('src_ip', src_ip, 'first', toString(min(timestamp)),
-                     'last', toString(max(timestamp)))) AS event
-FROM logs.identity
-WHERE timestamp >= {since:DateTime64(3)} - INTERVAL 1 HOUR
-  AND ingested_at < {until:DateTime64(3)}
-  AND source = 'keycloak'
-  AND event_type = 'LOGIN_ERROR'
-  AND error IN ('invalid_user_credentials', 'user_not_found')
-  AND src_ip != ''
-GROUP BY src_ip, realm
-HAVING uniqExact(username) >= 5
-   AND countIf(ingested_at >= {since:DateTime64(3)}) > 0
-   AND concat(src_ip, '|', toString(toStartOfHour(max(timestamp)))) NOT IN (
-       SELECT JSONExtractString(matched, 'key') FROM logs.alerts
-       WHERE rule_id = '9e1d0c57-0a3f-4f7b-a9e2-5c64d1b0e8a1')
+    last_ts AS timestamp,
+    concat(src_ip, ' failed sign-in as ', toString(names), ' usernames in ', realm,
+           ' within an hour') AS summary,
+    toJSONString(map('src_ip', src_ip, 'realm', realm, 'usernames', toString(names),
+                     'failures', toString(failures), 'key', spray_key)) AS matched,
+    toJSONString(map('src_ip', src_ip, 'first', toString(first_ts),
+                     'last', toString(last_ts))) AS event
+FROM
+(
+    -- Named last_ts, not timestamp: ClickHouse would read a timestamp alias in WHERE as the
+    -- aggregate itself.
+    SELECT
+        src_ip,
+        realm,
+        min(timestamp)        AS first_ts,
+        max(timestamp)        AS last_ts,
+        uniqExact(username)   AS names,
+        count()               AS failures,
+        countIf(ingested_at >= {since:DateTime64(3)}) AS new_rows,
+        concat(src_ip, '|', toString(toStartOfHour(max(timestamp)))) AS spray_key
+    FROM logs.identity
+    WHERE timestamp >= {since:DateTime64(3)} - INTERVAL 1 HOUR
+      AND ingested_at < {until:DateTime64(3)}
+      AND source = 'keycloak'
+      AND event_type = 'LOGIN_ERROR'
+      AND error IN ('invalid_user_credentials', 'user_not_found')
+      AND src_ip != ''
+    GROUP BY src_ip, realm
+)
+WHERE names >= 5
+  AND new_rows > 0
+  AND spray_key NOT IN (
+      SELECT JSONExtractString(matched, 'key') FROM logs.alerts
+      WHERE rule_id = '9e1d0c57-0a3f-4f7b-a9e2-5c64d1b0e8a1')
