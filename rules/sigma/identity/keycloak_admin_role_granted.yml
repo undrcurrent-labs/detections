@@ -1,0 +1,41 @@
+title: Powerful Keycloak Role Granted To A User Or Service Account
+id: 9c0ab4dc-3bb7-4953-b82f-9f6248bc33be
+status: experimental
+description: |
+  An admin granted a role that controls the identity provider itself: realm-admin, any
+  manage-* role, impersonation, create-client or the master realm's admin. Whoever holds one can
+  create users, reset passwords, mint clients or become any user, so a grant is how a foothold
+  in the identity provider becomes permanent. A grant to a client's service account counts too:
+  that is a credential, not a person, holding the role.
+  Okta equivalent: user.account.privilege.grant ("A User's admin privileges changed"). The
+  logic carries over; the field names do not.
+  The target user or client is in resource_path; who granted it is actor_id.
+references:
+  - https://www.keycloak.org/docs/latest/server_admin/#auditing-and-events
+  - https://developer.okta.com/docs/reference/api/event-types/
+author: watrwitchr
+date: 2026-12-15
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098.003
+logsource:
+  product: keycloak
+  service: events
+detection:
+  selection:
+    source: keycloak
+    event_type: CREATE
+    resource_type:
+      - CLIENT_ROLE_MAPPING
+      - REALM_ROLE_MAPPING
+  powerful:
+    target_name|contains:
+      - admin
+      - manage-
+      - impersonation
+      - create-client
+  condition: selection and powerful
+falsepositives:
+  - Onboarding a new administrator. Triage asks who granted it, to whom, and whether a change was expected.
+level: high

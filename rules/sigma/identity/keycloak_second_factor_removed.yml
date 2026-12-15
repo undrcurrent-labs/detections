@@ -1,0 +1,39 @@
+title: Second Sign-In Factor Removed From A Keycloak User
+id: bc7ba3d8-12ee-4eb9-b78f-3ea3853abc46
+status: experimental
+description: |
+  An admin deleted a user's one-time-code or security-key credential. The user's next sign-in
+  needs only the password, so an attacker holding a stolen password removes the factor that was
+  stopping them. Keycloak logs this as an admin ACTION on the credential's path, with the
+  credential type in the event details.
+  Okta equivalent: user.mfa.factor.deactivate (one factor) and user.mfa.factor.reset_all (all).
+  Not seen: a user removing their own factor from the account console writes a user event, not
+  covered here.
+references:
+  - https://www.keycloak.org/docs/latest/server_admin/#auditing-and-events
+  - https://developer.okta.com/docs/reference/api/event-types/
+author: watrwitchr
+date: 2026-12-15
+tags:
+  - attack.persistence
+  - attack.credential-access
+  - attack.t1556.006
+logsource:
+  product: keycloak
+  service: events
+detection:
+  selection:
+    source: keycloak
+    event_type:
+      - ACTION
+      - DELETE
+    resource_type: USER
+    resource_path|contains: /credentials/
+  factor:
+    target_name|contains:
+      - otp
+      - webauthn
+  condition: selection and factor
+falsepositives:
+  - A user lost their phone and help desk reset their factor. Triage asks whether a ticket exists.
+level: high

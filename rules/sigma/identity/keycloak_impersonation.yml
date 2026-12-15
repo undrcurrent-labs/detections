@@ -1,0 +1,28 @@
+title: Keycloak Admin Impersonated A User
+id: f205625d-4ba1-432d-b2c2-fd90d90edc36
+status: experimental
+description: |
+  An admin started a session as another user. Keycloak gives the admin that user's full session
+  with no password, so it is a way to act as anyone and leave the trail in their name. The
+  details carry who impersonated (impersonator, impersonator_realm); the session's later events
+  carry only the impersonated user.
+  Okta equivalent: user.session.impersonation.initiate.
+references:
+  - https://www.keycloak.org/docs/latest/server_admin/#auditing-and-events
+  - https://developer.okta.com/docs/reference/api/event-types/
+author: watrwitchr
+date: 2026-12-15
+tags:
+  - attack.privilege-escalation
+  - attack.t1078
+logsource:
+  product: keycloak
+  service: events
+detection:
+  selection:
+    source: keycloak
+    event_type: IMPERSONATE
+  condition: selection
+falsepositives:
+  - Support reproducing a user's problem. Rare in this lab: every one is worth a look.
+level: high

@@ -1,0 +1,31 @@
+title: Keycloak Sign-In Flow Step Disabled
+id: 3ce3ebaa-df1a-4ae5-ba64-cc692552c845
+status: experimental
+description: |
+  An admin set a step of a sign-in flow to DISABLED. Turning off the conditional second-factor
+  step removes MFA for every user in the realm at once, which is the realm-wide version of
+  removing one user's factor. Other steps (a captcha, a risk check) being disabled is also worth
+  knowing, so the rule does not filter on the step's name; the name is in target_name.
+  Okta equivalent: policy.rule.update or policy.lifecycle.update on a sign-on policy.
+references:
+  - https://www.keycloak.org/docs/latest/server_admin/#auditing-and-events
+  - https://developer.okta.com/docs/reference/api/event-types/
+author: watrwitchr
+date: 2026-12-15
+tags:
+  - attack.persistence
+  - attack.credential-access
+  - attack.t1556.006
+logsource:
+  product: keycloak
+  service: events
+detection:
+  selection:
+    source: keycloak
+    event_type: UPDATE
+    resource_type: AUTH_EXECUTION
+    target_state: DISABLED
+  condition: selection
+falsepositives:
+  - An admin reworking a sign-in flow. Triage asks which step and whether it was turned back on.
+level: high

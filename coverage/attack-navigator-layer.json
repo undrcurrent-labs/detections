@@ -12,6 +12,7 @@
       "Linux",
       "Containers",
       "SaaS",
+      "Identity Provider",
       "PRE"
     ]
   },
@@ -67,7 +68,7 @@
       "techniqueID": "T1078",
       "score": 2,
       "color": "#A8E6DC",
-      "comment": "Passes CI tests: SSH Login To The SIEM Host From An Unknown Source (SQL); Kubernetes Request Made While Impersonating Another Identity (Sigma, Cloud: Control plane)",
+      "comment": "Passes CI tests: SSH Login To The SIEM Host From An Unknown Source (SQL); Kubernetes Request Made While Impersonating Another Identity (Sigma, Cloud: Control plane); Keycloak Admin Impersonated A User (Sigma, Identity); Keycloak Sign-In Succeeds After Repeated Wrong Passwords (SQL, Identity); Keycloak Sign-In From An Address New For That User (SQL, Identity)",
       "enabled": true,
       "showSubtechniques": false
     },
@@ -142,6 +143,54 @@
       "comment": "Passes CI tests: Kubernetes Anonymous Access Granted Or Used (Sigma, Cloud: Control plane)",
       "enabled": true,
       "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098.003",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Powerful Keycloak Role Granted To A User Or Service Account (Sigma, Identity)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: User Added To A Keycloak Admin Group (Sigma, Identity)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.001",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Keycloak Client Created With A Service Account (Sigma, Identity)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1556.006",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Second Sign-In Factor Removed From A Keycloak User (Sigma, Identity); Keycloak Sign-In Flow Step Disabled (Sigma, Identity)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110.001",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Keycloak Account Locked By Brute-Force Protection (Sigma, Identity); Keycloak Sign-In Succeeds After Repeated Wrong Passwords (SQL, Identity)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110.003",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Password Spray Against Keycloak From One Address (SQL, Identity)",
+      "enabled": true,
+      "showSubtechniques": false
     }
   ],
   "gradient": {

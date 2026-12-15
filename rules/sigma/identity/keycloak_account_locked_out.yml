@@ -1,0 +1,29 @@
+title: Keycloak Account Locked By Brute-Force Protection
+id: fa75f09f-a909-42fd-9a3e-149dc3aad104
+status: experimental
+description: |
+  Keycloak's brute-force protection locked an account after repeated failures. One lock is a
+  forgetful user; a lock is also the visible edge of a guessing attack, and a lock on an admin is
+  a denial of service. The details carry the failure count and when the lock lifts.
+  Okta equivalent: user.account.lock.
+references:
+  - https://www.keycloak.org/docs/latest/server_admin/#auditing-and-events
+  - https://developer.okta.com/docs/reference/api/event-types/
+author: watrwitchr
+date: 2026-12-15
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+logsource:
+  product: keycloak
+  service: events
+detection:
+  selection:
+    source: keycloak
+    event_type:
+      - USER_DISABLED_BY_TEMPORARY_LOCKOUT
+      - USER_DISABLED_BY_PERMANENT_LOCKOUT
+  condition: selection
+falsepositives:
+  - A user who forgot a changed password.
+level: medium
