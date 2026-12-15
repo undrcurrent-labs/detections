@@ -2,19 +2,25 @@
 # then tuned against this lab's k3s audit log by watrwitchr. Original author(s) are kept in
 # the author field below.
 # Source: https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/application/kubernetes/audit/kubernetes_audit_change_admission_controller.yml
-title: Kubernetes Admission Webhook Created Or Changed
-id: eed82177-38f5-4299-8a76-098d50d225ab
+title: Kubernetes Admission Webhook Or Policy Created Or Changed
+id: 8c513649-e05b-4d0c-86ca-1206c31dfdbe
 related:
   - id: 6ad91e31-53df-4826-bd27-0166171c8040
     type: similar
+  - id: eed82177-38f5-4299-8a76-098d50d225ab
+    type: derived
 status: experimental
 description: |
-  A mutating or validating admission webhook was created, changed or deleted. Every request to
-  create or change an object passes through these webhooks first, so whoever controls one can
-  read every object sent to the API (secrets included), rewrite pods as they are created (add a
-  sidecar, a host mount, a different image), or switch off a policy check.
+  A mutating or validating admission webhook, or an in-process admission policy, was created,
+  changed or deleted. Every request to create or change an object passes through admission
+  first, so whoever controls it can read every object sent to the API (secrets included, through
+  a webhook), rewrite pods as they are created (add a sidecar, a host mount, a different image),
+  or switch off a policy check. Admission policies (ValidatingAdmissionPolicy and, from
+  Kubernetes 1.34, MutatingAdmissionPolicy) do the last two with no webhook, so they are matched
+  too, with their bindings.
   Tuned for this cluster: no webhook configuration has been created or changed since the audit
-  log began (2026-10-23), and k3s ships none, so there is nothing to filter. That rarity, and
+  log began (2026-10-23), no admission policy either, and k3s ships none, so there is nothing to
+  filter. That rarity, and
   what a webhook can do, is why this lab runs it at high, not SigmaHQ's medium.
   ATT&CK has no technique for admission webhooks. The closest is Container API (T1552.007),
   for reading credentials through the API, which is what a mutating webhook can be set up to do.
@@ -29,7 +35,6 @@ modified: 2026-12-15
 tags:
   - attack.credential-access
   - attack.t1552.007
-  - attack.persistence
 logsource:
   product: kubernetes
   service: audit
@@ -39,6 +44,10 @@ detection:
     objectRef.resource:
       - mutatingwebhookconfigurations
       - validatingwebhookconfigurations
+      - validatingadmissionpolicies
+      - validatingadmissionpolicybindings
+      - mutatingadmissionpolicies
+      - mutatingadmissionpolicybindings
     verb:
       - create
       - delete
