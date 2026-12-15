@@ -11,10 +11,12 @@ Enterprise v20.1 (the detection canary has no technique, so it is left out), for
 To view it, open the [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/),
 choose **Open Existing Layer**, then **Upload from local**, and pick the file.
 
-Today: 12 of the 194 parent techniques in that filtered matrix are covered, 2 of them
+Today: 14 of the 194 parent techniques in that filtered matrix are covered, 2 of them
 proven live (T1610 Deploy Container, T1611 Escape to Host). Five come from the Kubernetes audit
 rules tuned from SigmaHQ on 2026-12-15: T1609, T1036 (via T1036.005), T1053 (via T1053.007),
-T1070 and T1552 (via T1552.007). Merge this after those five rules.
+T1070 and T1552 (via T1552.007). The Kubernetes RBAC rules of the same day add T1098 (via
+T1098.006 Additional Container Cluster Roles) and T1528 Steal Application Access Token, and
+reach T1078 and T1552.007 again from the Kubernetes side.
 
 Technique names, tactics and platforms come from MITRE's official
 [`enterprise-attack.json`](https://github.com/mitre-attack/attack-stix-data/tree/master/enterprise-attack),

@@ -1,16 +1,20 @@
-title: Privileged Or Host-Access Pod Created In Kubernetes
+title: Privileged Or Host-Access Pod Or Debug Container Created In Kubernetes
 id: c3e0c761-f860-4143-b323-7ed17333b8bb
 status: experimental
 description: |
   A pod was created that asks for privileged mode in any container, or shares the node's
   process, IPC or network namespace, or mounts a path from the node's filesystem. Each of
   these hands the pod most of the node, and is the usual first step towards escaping to the host.
+  Also matched: a privileged debug container added to a running pod (kubectl debug
+  --profile=sysadmin), which arrives as a patch on pods/ephemeralcontainers rather than a new
+  pod. Its body is logged since the audit policy change of 2026-12-15.
 references:
   - https://attack.mitre.org/techniques/T1610/
   - https://attack.mitre.org/techniques/T1611/
   - https://kubernetes.io/docs/concepts/security/pod-security-standards/
 author: watrwitchr
 date: 2026-12-11
+modified: 2026-12-15
 tags:
   - attack.execution
   - attack.t1610
@@ -23,6 +27,12 @@ detection:
   selection_create:
     verb: create
     objectRef.resource: pods
+  selection_debug_container:
+    verb:
+      - patch
+      - update
+    objectRef.resource: pods
+    objectRef.subresource: ephemeralcontainers
   selection_privileged:
     - requestObject.spec.containers.securityContext.privileged: true
     - requestObject.spec.initContainers.securityContext.privileged: true
@@ -32,7 +42,7 @@ detection:
     - requestObject.spec.hostNetwork: true
     - requestObject.spec.volumes.hostPath.path|exists: true
   # The scheduler's "binding" call is a create on pods/binding, not a new pod.
-  filter_subresource:
+  filter_create_subresource:
     objectRef.subresource|exists: true
   # k3s's local-path-provisioner starts short-lived helper pods with a hostPath volume
   # whenever a storage volume is created. Allowed by name and namespace, not namespace alone.
@@ -40,7 +50,7 @@ detection:
     objectRef.namespace: kube-system
     objectRef.name|startswith: 'helper-pod-'
     user.username: 'system:serviceaccount:kube-system:local-path-provisioner-service-account'
-  condition: selection_create and selection_privileged and not 1 of filter_*
+  condition: ((selection_create and not filter_create_subresource) or selection_debug_container) and selection_privileged and not filter_local_path_helper
 falsepositives:
   - CNI, storage and monitoring agents that need node access. None run that way on this cluster
     today; add them to a filter by name, namespace and service account when they arrive.

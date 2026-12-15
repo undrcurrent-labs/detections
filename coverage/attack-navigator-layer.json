@@ -27,7 +27,7 @@
       "techniqueID": "T1610",
       "score": 3,
       "color": "#5CCFBE",
-      "comment": "Proven to fire live (the lab's daily Sigma canary): Privileged Or Host-Access Pod Created In Kubernetes (Sigma)",
+      "comment": "Proven to fire live (the lab's daily Sigma canary): Privileged Or Host-Access Pod Or Debug Container Created In Kubernetes (Sigma)",
       "enabled": true,
       "showSubtechniques": false
     },
@@ -35,7 +35,7 @@
       "techniqueID": "T1611",
       "score": 3,
       "color": "#5CCFBE",
-      "comment": "Proven to fire live (the lab's daily Sigma canary): Privileged Or Host-Access Pod Created In Kubernetes (Sigma)",
+      "comment": "Proven to fire live (the lab's daily Sigma canary): Privileged Or Host-Access Pod Or Debug Container Created In Kubernetes (Sigma)",
       "enabled": true,
       "showSubtechniques": false
     },
@@ -67,7 +67,7 @@
       "techniqueID": "T1078",
       "score": 2,
       "color": "#A8E6DC",
-      "comment": "Passes CI tests: SSH Login To The SIEM Host From An Unknown Source (SQL)",
+      "comment": "Passes CI tests: SSH Login To The SIEM Host From An Unknown Source (SQL); Kubernetes Request Made While Impersonating Another Identity (Sigma, Cloud: Control plane)",
       "enabled": true,
       "showSubtechniques": false
     },
@@ -115,7 +115,31 @@
       "techniqueID": "T1552.007",
       "score": 2,
       "color": "#A8E6DC",
-      "comment": "Passes CI tests: Kubernetes Admission Webhook Or Policy Created Or Changed (Sigma, Cloud: Control plane)",
+      "comment": "Passes CI tests: Kubernetes Admission Webhook Or Policy Created Or Changed (Sigma, Cloud: Control plane); Kubernetes Secrets Read Outside The Cluster's Own Components (Sigma, Cloud: Control plane)",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098.006",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Kubernetes Cluster-Admin Or Admin Role Bound (Sigma, Cloud: Control plane); Kubernetes Role Grants Wildcard Or Escalation Verbs (Sigma, Cloud: Control plane); Kubernetes Anonymous Access Granted Or Used (Sigma, Cloud: Control plane)",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1528",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Kubernetes Service Account Token Requested By A Person Or Workload (Sigma, Cloud: Control plane)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.001",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Kubernetes Anonymous Access Granted Or Used (Sigma, Cloud: Control plane)",
       "enabled": true,
       "showSubtechniques": true
     }
