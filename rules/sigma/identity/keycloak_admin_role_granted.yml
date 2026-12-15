@@ -1,0 +1,50 @@
+title: Powerful Keycloak Role Granted To A User Or Service Account
+id: 9c0ab4dc-3bb7-4953-b82f-9f6248bc33be
+status: experimental
+description: |
+  An admin granted a role that controls the identity provider itself: realm-admin, any
+  manage-* role, impersonation, create-client or the master realm's admin. Whoever holds one can
+  create users, reset passwords, mint clients or become any user, so a grant is how a foothold
+  in the identity provider becomes permanent. A grant to a client's service account counts too:
+  that is a credential, not a person, holding the role.
+  Okta equivalent: user.account.privilege.grant ("A User's admin privileges changed"). The
+  logic carries over; the field names do not.
+  It also fires when one of those roles is added inside another role (a composite): adding
+  realm-admin to a role users already hold, worst case default-roles-lab, makes every holder an
+  admin with no role-mapping event at all.
+  Role names are matched exactly, so manage-account (in every user's default set) and custom
+  roles with admin in their name do not fire. A custom role that is made powerful by its own
+  composites is caught only when those composites are added.
+  The target user, client or role is in resource_path; who granted it is actor_id.
+references:
+  - https://www.keycloak.org/docs/latest/server_admin/#auditing-and-events
+  - https://developer.okta.com/docs/reference/api/event-types/
+author: watrwitchr
+date: 2026-12-15
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098.003
+logsource:
+  product: keycloak
+  service: events
+detection:
+  mapping:
+    source: keycloak
+    event_type: CREATE
+    resource_type:
+      - CLIENT_ROLE_MAPPING
+      - REALM_ROLE_MAPPING
+  composite:
+    source: keycloak
+    event_type: CREATE
+    resource_type:
+      - REALM_ROLE
+      - CLIENT_ROLE
+    resource_path|contains: /composites
+  powerful:
+    target_name|re: '(^|,)(realm-admin|admin|manage-(users|clients|realm|authorization|identity-providers|events)|impersonation|create-client)(,|$)'
+  condition: (mapping or composite) and powerful
+falsepositives:
+  - Onboarding a new administrator. Triage asks who granted it, to whom, and whether a change was expected.
+level: high

@@ -1,0 +1,34 @@
+title: User Added To A Keycloak Admin Group
+id: 6434a730-3bf7-4115-b257-9c94c5f7a1e3
+status: experimental
+description: |
+  A user was added to a group whose name contains admin. In this lab the admins group carries
+  the powerful roles, so membership is a role grant by another route, and one a role-only rule
+  would miss. Subgroups inherit their parent's roles, so the group's path is matched, not just
+  its name: /admins/oncall counts. Group names are a convention: a group that grants admin roles
+  under another name is not covered.
+  Okta equivalent: group.user_membership.add, filtered to admin groups.
+references:
+  - https://www.keycloak.org/docs/latest/server_admin/#auditing-and-events
+  - https://developer.okta.com/docs/reference/api/event-types/
+author: watrwitchr
+date: 2026-12-15
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098
+logsource:
+  product: keycloak
+  service: events
+detection:
+  selection:
+    source: keycloak
+    event_type: CREATE
+    resource_type: GROUP_MEMBERSHIP
+  admin_group:
+    - target_name|contains: admin
+    - body|re: '"path":"/[^"]*admin'
+  condition: selection and admin_group
+falsepositives:
+  - Onboarding a new administrator.
+level: high

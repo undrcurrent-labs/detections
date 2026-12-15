@@ -44,6 +44,22 @@ CREATE TABLE logs.journald
     raw                String
 ) ENGINE = Memory;
 
+CREATE TABLE logs.identity
+(
+    timestamp    DateTime64(3, 'UTC'),
+    ingested_at  DateTime64(3, 'UTC'),
+    source       LowCardinality(String),
+    event_type   LowCardinality(String),
+    realm        LowCardinality(String),
+    client_id    String,
+    actor_id     String,
+    username     String,
+    outcome      LowCardinality(String),
+    error        LowCardinality(String),
+    src_ip       String,
+    synthetic    UInt8
+) ENGINE = Memory;
+
 -- Rules read this to skip what they have already alerted on. Empty in tests.
 CREATE TABLE logs.alerts
 (

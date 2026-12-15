@@ -1,0 +1,1 @@
+{"actor_id": "00000000-0000-4000-8000-aaaaaaaa0004", "client_id": "lab-cli", "error": "", "event_type": "LOGIN", "ingested_at": "2026-12-15 07:28:15.444", "outcome": "success", "realm": "lab", "source": "keycloak", "src_ip": "198.51.100.11", "synthetic": 0, "timestamp": "2026-12-15 07:28:13.444", "username": "bob.builder"}

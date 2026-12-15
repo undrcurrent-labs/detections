@@ -32,10 +32,10 @@ and SQL each keep their own tree, because each engine loads its own folder.
     rules/sigma/cloud/control-plane/   Cloud and Kubernetes API and identity actions: RBAC grants, tokens, Secrets, impersonation, events deleted, admission changes
     rules/sigma/cloud/data-layer/      Storage and database access (planned)
     rules/sigma/ci-cd/                 CI/CD and source control: GitHub audit log, supply chain
-    rules/sigma/identity/              Identity and access
+    rules/sigma/identity/              Identity and access: identity provider events (Keycloak, each rule naming its Okta equivalent)
     rules/sigma/emerging-threats/      AI agents, CVE and campaign-specific coverage
     rules/sql/ci-cd/                   CI/CD and source control, as ClickHouse queries
-    rules/sql/identity/                Identity and access, as ClickHouse queries
+    rules/sql/identity/                Identity and access, as ClickHouse queries: spray, success after failures, new address
     rules/sql/canaries/                Validation canaries that prove the live path daily
     rules/ebpf/                        Runtime pack: Falco / Tetragon policies
     tests/fixtures/<rule>/             Synthetic events every rule is tested against
