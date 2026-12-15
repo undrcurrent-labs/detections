@@ -48,6 +48,28 @@ Every rule ships with fixtures: events it **must** fire on, and events it **must
 CI evaluates rules directly against those fixtures, so "will this rule actually fire?" is
 answered on every pull request with no SIEM running.
 
+## CVE tags
+
+A rule that detects exploitation of one specific CVE names it with a tag in SigmaHQ's form,
+`cve.YYYY-NNNN` (lower case, a dot, the year, a dash, the number):
+
+    tags:                                          # Sigma rule
+      - attack.t1190
+      - cve.2021-44228
+
+    -- tags: attack.initial-access, attack.t1190, cve.2021-44228    (SQL rule header)
+
+A SQL rule's tags must all be on its single `-- tags:` line; the checker fails a header that
+continues them on the next line.
+
+Tag only a rule written for that exact CVE, never a behavioural rule that would merely catch
+it along with everything else. The tag is what counts as exact coverage of a CVE on CISA's
+KEV list, as opposed to coverage of its ATT&CK technique only.
+
+CI checks it: `scripts/check_cve_tags.py` fails any tag that starts with `cve` and is not in
+that form, on every pull request. On pull requests that touch `rules/`, it also asks the CVE
+Program's API (`--online`) that each tagged CVE exists and is PUBLISHED.
+
 ## Fixtures are synthetic, always
 
 Real telemetry carries account IDs, ARNs, tenancy OCIDs, home IPs, email addresses, and
