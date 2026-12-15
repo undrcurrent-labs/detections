@@ -91,7 +91,7 @@
       "techniqueID": "T1036.005",
       "score": 2,
       "color": "#A8E6DC",
-      "comment": "Passes CI tests: Pod Created In kube-system By Something Other Than Its Controllers (Sigma, Cloud: Workload)",
+      "comment": "Passes CI tests: Pod Or Workload Created In kube-system Outside Its Controllers (Sigma, Cloud: Workload)",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -115,7 +115,7 @@
       "techniqueID": "T1552.007",
       "score": 2,
       "color": "#A8E6DC",
-      "comment": "Passes CI tests: Kubernetes Admission Webhook Created Or Changed (Sigma, Cloud: Control plane)",
+      "comment": "Passes CI tests: Kubernetes Admission Webhook Or Policy Created Or Changed (Sigma, Cloud: Control plane)",
       "enabled": true,
       "showSubtechniques": true
     }
