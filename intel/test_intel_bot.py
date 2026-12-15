@@ -88,6 +88,10 @@ class Filters(unittest.TestCase):
     def test_correlation_refused(self):
         self.assertTrue(bot.unsupported({"detection": {"condition": "selection | count() > 5"}}))
 
+    def test_derived_rules_count_as_imported(self):
+        text = "title: T\nid: new-1\nrelated:\n  - id: up-similar\n    type: similar\n  - id: up-orig\n    type: derived\n"
+        self.assertEqual(bot.ids_in(text), {"new-1", "up-orig"})
+
     def test_safe_name_strips_everything_odd(self):
         self.assertEqual(bot.safe_name("../../Evil Name;rm -rf"), "evil_name_rm_rf")
 

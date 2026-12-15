@@ -383,12 +383,26 @@ def fixtures_synthetic(folder: pathlib.Path) -> bool:
 
 # ---------------------------------------------------------------- drafting
 
+def ids_in(text: str) -> set[str]:
+    """A rule's own id, plus the SigmaHQ ids it is derived from. A tuned import gets a new id and
+    names the original under related: with type: derived, so the bot doesn't draft it again."""
+    ids, pending = set(), None
+    for line in text.splitlines():
+        if line.startswith("id:"):
+            ids.add(line.split(":", 1)[1].strip())
+        elif line.strip().startswith("- id:"):
+            pending = line.split(":", 1)[1].strip()
+        elif pending and line.strip().startswith("type:"):
+            if line.split(":", 1)[1].strip() == "derived":
+                ids.add(pending)
+            pending = None
+    return ids
+
+
 def existing_ids() -> set[str]:
     ids = set()
     for f in RULES.rglob("*.yml"):
-        for line in f.read_text().splitlines():
-            if line.startswith("id:"):
-                ids.add(line.split(":", 1)[1].strip())
+        ids |= ids_in(f.read_text())
     return ids
 
 
