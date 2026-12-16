@@ -1,0 +1,2 @@
+{"ingested_at": "2026-01-01 09:00:00.000", "name": "", "namespace": "default", "resource": "events", "response_code": 201, "stage": "ResponseComplete", "subresource": "", "timestamp": "2026-01-01 09:00:00.000", "user": "system:serviceaccount:kube-system:node-controller", "verb": "create"}
+{"ingested_at": "2026-02-20 09:00:00.000", "name": "", "namespace": "default", "resource": "events", "response_code": 201, "stage": "ResponseComplete", "subresource": "", "timestamp": "2026-02-20 09:00:00.000", "user": "system:serviceaccount:kube-system:node-controller", "verb": "create"}
