@@ -8,7 +8,8 @@ Layout, one folder per rule, named after the rule file:
     tests/fixtures/<rule>/fires/*.jsonl      rows of the rule's source table
     tests/fixtures/<rule>/quiet/*.jsonl
     tests/fixtures/<rule>/<db.table>.jsonl   optional: reference tables, e.g. an allowlist
-                                             (allowlist.jsonl loads into lab.ssh_source_allowlist)
+                                             (allowlist.jsonl loads into lab.ssh_source_allowlist,
+                                             k8s_audit.jsonl into logs.k8s_audit)
 
 Each fixture file is loaded alone into an empty schema (tests/sql/schema.sql), then the rule
 runs over a window that covers all of time.
@@ -29,7 +30,8 @@ FIXTURES = ROOT / "tests" / "fixtures"
 SCHEMA = ROOT / "tests" / "sql" / "schema.sql"
 
 # Reference-table fixtures by file name -> table they load into.
-REFERENCE_TABLES = {"allowlist.jsonl": "lab.ssh_source_allowlist"}
+REFERENCE_TABLES = {"allowlist.jsonl": "lab.ssh_source_allowlist",
+                    "k8s_audit.jsonl": "logs.k8s_audit"}
 
 
 def header(rule: pathlib.Path) -> dict:

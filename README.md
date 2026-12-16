@@ -36,6 +36,7 @@ and SQL each keep their own tree, because each engine loads its own folder.
     rules/sigma/emerging-threats/      AI agents, CVE and campaign-specific coverage
     rules/sql/ci-cd/                   CI/CD and source control, as ClickHouse queries
     rules/sql/identity/                Identity and access, as ClickHouse queries: spray, success after failures, new address
+    rules/sql/cloud/                   Kubernetes and Keycloak role state, as ClickHouse queries: new powerful grants, unaudited bindings, dormant service accounts
     rules/sql/canaries/                Validation canaries that prove the live path daily
     rules/ebpf/                        Runtime pack: Falco / Tetragon policies
     tests/fixtures/<rule>/             Synthetic events every rule is tested against

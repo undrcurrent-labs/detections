@@ -156,7 +156,7 @@
       "techniqueID": "T1098",
       "score": 2,
       "color": "#A8E6DC",
-      "comment": "Passes CI tests: User Added To A Keycloak Admin Group (Sigma, Identity)",
+      "comment": "Passes CI tests: User Added To A Keycloak Admin Group (Sigma, Identity); Kubernetes Or Keycloak Subject Holds A Powerful Role It Did Not Hold Last Week (SQL); Kubernetes Role Binding Exists With No Audit Record Of Its Creation (SQL)",
       "enabled": true,
       "showSubtechniques": false
     },
@@ -199,6 +199,14 @@
       "comment": "Passes CI tests: Keycloak Client Created With A Service Account (Sigma, Identity)",
       "enabled": true,
       "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.004",
+      "score": 2,
+      "color": "#A8E6DC",
+      "comment": "Passes CI tests: Kubernetes Service Account Used Again After 30 Days Without A Call (SQL)",
+      "enabled": true,
+      "showSubtechniques": true
     }
   ],
   "gradient": {

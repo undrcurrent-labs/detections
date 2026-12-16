@@ -1,0 +1,1 @@
+{"ingested_at": "2026-02-15 09:00:00.000", "name": "", "namespace": "shop", "resource": "secrets", "response_code": 200, "stage": "ResponseComplete", "subresource": "", "timestamp": "2026-02-15 09:00:00.000", "user": "system:serviceaccount:shop:old-deployer", "verb": "list"}

@@ -1,0 +1,1 @@
+{"binding": "fresh-crb", "binding_kind": "ClusterRoleBinding", "created": "2026-01-10 03:30:00.000", "powerful": 1, "role": "cluster-admin", "role_kind": "ClusterRole", "role_missing": 0, "scope": "", "snapshot_date": "2026-01-10", "source": "kubernetes", "subject": "mallory", "subject_kind": "User", "taken_at": "2026-01-10 04:00:00.000", "why": "cluster-admin role"}

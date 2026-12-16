@@ -60,6 +60,40 @@ CREATE TABLE logs.identity
     synthetic    UInt8
 ) ENGINE = Memory;
 
+-- Kubernetes audit: the fields the RBAC rules read.
+CREATE TABLE logs.k8s_audit
+(
+    timestamp      DateTime64(3, 'UTC'),
+    ingested_at    DateTime64(3, 'UTC'),
+    stage          LowCardinality(String),
+    verb           LowCardinality(String),
+    user           String,
+    resource       LowCardinality(String),
+    subresource    LowCardinality(String),
+    namespace      LowCardinality(String),
+    name           String,
+    response_code  UInt16
+) ENGINE = Memory;
+
+-- Daily RBAC snapshot (detection-lab: security/rbac/snapshot.py).
+CREATE TABLE logs.rbac_snapshot
+(
+    snapshot_date  Date,
+    taken_at       DateTime64(3, 'UTC'),
+    source         LowCardinality(String),
+    binding_kind   LowCardinality(String),
+    binding        String,
+    created        DateTime64(3, 'UTC'),
+    subject_kind   LowCardinality(String),
+    subject        String,
+    role_kind      LowCardinality(String),
+    role           String,
+    scope          LowCardinality(String),
+    powerful       UInt8,
+    why            LowCardinality(String),
+    role_missing   UInt8
+) ENGINE = Memory;
+
 -- Rules read this to skip what they have already alerted on. Empty in tests.
 CREATE TABLE logs.alerts
 (

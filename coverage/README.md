@@ -21,7 +21,10 @@ day add T1110 Brute Force (spraying and guessing), T1556 Modify Authentication P
 T1556.006, a second factor removed) and T1136 Create Account (via T1136.003, a new client with a
 service account), and reach T1098 and T1078 from the identity provider. Adding
 them also added the Identity Provider platform to the filter, which brings one more parent
-technique into the matrix (T1484 Domain or Tenant Policy Modification, not covered).
+technique into the matrix (T1484 Domain or Tenant Policy Modification, not covered). The RBAC state rules of
+2026-12-16 read a daily snapshot of who holds which role: they reach T1098 again (a powerful grant new
+this week, a binding with no audit record) and add T1078.004 Cloud Accounts (a service account used
+after 30 quiet days). No new parent technique.
 
 Technique names, tactics and platforms come from MITRE's official
 [`enterprise-attack.json`](https://github.com/mitre-attack/attack-stix-data/tree/master/enterprise-attack),
