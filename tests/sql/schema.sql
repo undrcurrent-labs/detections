@@ -80,6 +80,7 @@ CREATE TABLE logs.rbac_snapshot
 (
     snapshot_date  Date,
     taken_at       DateTime64(3, 'UTC'),
+    ingested_at    DateTime64(3, 'UTC') DEFAULT now64(3),
     source         LowCardinality(String),
     binding_kind   LowCardinality(String),
     binding        String,

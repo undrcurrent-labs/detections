@@ -18,9 +18,8 @@
 --   * fires only on rows that arrived in [{since}, {until}) by ingested_at, so each is judged once
 --   * returns: timestamp, summary, matched (JSON string), event (string)
 --
--- Replayed over 23 Nov to 16 Dec 2026 on this lab: 5 hits before the controller filter, all the
--- controller manager's identities waking for a node restart (11 Dec) or a new namespace (13 Dec);
--- 0 after.
+-- Replayed over three weeks of the lab's audit log: 5 hits before the controller filter, all the
+-- controller manager's identities waking for a node restart or a new namespace; 0 after.
 --
 -- False positives:
 --   * a CronJob that runs monthly or less often: allowlist it by its service account
@@ -42,6 +41,7 @@ FROM
                (PARTITION BY user ORDER BY timestamp ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS prev
     FROM logs.k8s_audit
     WHERE ingested_at >= {since:DateTime64(3)} - INTERVAL 61 DAY AND ingested_at < {until:DateTime64(3)}
+      AND timestamp >= {since:DateTime64(3)} - INTERVAL 62 DAY     -- lets ClickHouse skip old partitions
       AND startsWith(user, 'system:serviceaccount:')
       -- The controller manager's own identities act only when something happens (a node restarts,
       -- a namespace is created), so weeks of silence are normal for them. Their tokens live inside
