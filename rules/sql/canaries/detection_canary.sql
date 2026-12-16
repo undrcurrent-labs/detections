@@ -12,8 +12,9 @@
 -- has fired for 26 hours, so a silently broken pipeline gets noticed.
 --
 -- Matches on the unit, which journald sets itself (_SYSTEMD_UNIT, mapped to `unit` by Vector),
--- not on the syslog tag: any local user can send a line under any tag. Also pinned to the SIEM
--- host, so a canary line from another host that ships its journal can't stand in for siem's.
+-- not on the syslog tag: any local user can send a line under any tag. Also pinned to the lab
+-- host, whose name the runner passes as {lab_host}, so a canary line from another host that ships
+-- its journal can't stand in for the lab host's own.
 --
 -- Contract for SQL rules (the runner relies on it):
 --   * reads only rows that arrived in [{since}, {until}) by ingested_at, so each row is judged once
@@ -31,7 +32,7 @@ SELECT
     raw AS event
 FROM logs.journald
 WHERE ingested_at >= {since:DateTime64(3)} AND ingested_at < {until:DateTime64(3)}
-  AND host = 'siem'
+  AND host = {lab_host:String}
   AND unit = 'lab-canary-detect.service'
   AND syslog_identifier = 'lab-canary-detect'
   AND startsWith(message, 'LAB-CANARY-DETECTION ')

@@ -3,7 +3,7 @@
 #   pull_request  Semgrep on what the PR adds (diff-aware), gitleaks on the PR's commits,
 #                 one comment on the PR, updated in place.
 #   nightly       Semgrep over every branch, merged or not, and gitleaks over the full
-#                 history. Results become an artifact the poller on siem pulls into
+#                 history. Results become an artifact the lab host's poller pulls into
 #                 logs.findings (the Vulns tab).
 #
 # Holds no secrets: it uses only the run's own short-lived GITHUB_TOKEN. Tools are pinned:
@@ -82,7 +82,7 @@ jobs:
         run: bash security/install-tools.sh
       - name: Scan every branch and the full history
         run: bash security/nightly.sh "${GITHUB_REPOSITORY#*/}" .tools/venv/bin/semgrep .tools/gitleaks
-      - name: Snapshot the repo copies of deployed files (drift scan on siem compares against it)
+      - name: Snapshot the repo copies of deployed files (the lab host's drift scan compares against it)
         if: hashFiles('security/drift/snapshot.py') != ''
         run: python3 security/drift/snapshot.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

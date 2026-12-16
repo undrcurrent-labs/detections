@@ -56,7 +56,7 @@ def run(clickhouse: str, rule: pathlib.Path, meta: dict, fixture: pathlib.Path, 
              + "SELECT count() FROM (" + strip_comments(rule.read_text()) + ");")
     proc = subprocess.run(
         [clickhouse, "local", "--multiquery",
-         "--param_since=1970-01-01 00:00:00.000", "--param_until=2100-01-01 00:00:00.000",
+         "--param_since=1970-01-01 00:00:00.000", "--param_until=2100-01-01 00:00:00.000", "--param_lab_host=lab-host",
          "--query", query],
         capture_output=True, text=True,
     )
