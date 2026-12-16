@@ -48,6 +48,10 @@ Every rule ships with fixtures: events it **must** fire on, and events it **must
 CI evaluates rules directly against those fixtures, so "will this rule actually fire?" is
 answered on every pull request with no SIEM running.
 
+SQL rules get three parameters from the runner: `{since}` and `{until}`, the window of rows to
+judge by arrival, and `{lab_host:String}`, the lab host's own name, for a rule that must pin itself
+to it (the detection canary). The repo never spells that name; tests pass `lab-host`.
+
 ## CVE tags
 
 A rule that detects exploitation of one specific CVE names it with a tag in SigmaHQ's form,
