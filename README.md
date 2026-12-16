@@ -48,9 +48,10 @@ Every rule ships with fixtures: events it **must** fire on, and events it **must
 CI evaluates rules directly against those fixtures, so "will this rule actually fire?" is
 answered on every pull request with no SIEM running.
 
-SQL rules get three parameters from the runner: `{since}` and `{until}`, the window of rows to
-judge by arrival, and `{lab_host:String}`, the lab host's own name, for a rule that must pin itself
-to it (the detection canary). The repo never spells that name; tests pass `lab-host`.
+A SQL rule may use these runner parameters: `{since}` and `{until}`, the window of rows to judge
+by arrival, and `{lab_host:String}`, the lab host's own name, for a rule that must pin itself to it
+(the detection canary). The runner passes others to fill in the alert it writes; rules don't use
+them. The repo doesn't spell the host's name; tests pass `lab-host`.
 
 ## CVE tags
 

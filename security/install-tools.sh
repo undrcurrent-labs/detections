@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install the pinned scanners into .tools/. Used by CI; siem uses the same files.
+# Install the pinned scanners into .tools/. Used by CI; the lab host uses the same files.
 # Semgrep: every wheel checked against a SHA-256 in requirements-semgrep.txt (--require-hashes).
 # gitleaks: the release tarball checked against GITLEAKS_SHA256 before it's unpacked.
 set -euo pipefail
