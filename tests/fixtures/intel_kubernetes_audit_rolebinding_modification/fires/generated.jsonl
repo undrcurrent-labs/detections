@@ -1,0 +1,1 @@
+{"objectRef": {"apiGroup": "rbac.authorization.k8s.io", "resource": "clusterrolebindings"}, "verb": "create"}
